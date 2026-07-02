@@ -81,6 +81,17 @@ export function maskPhoneDisplay(normalizedPhone: string): string {
   return "••••";
 }
 
+export function buildActivationPath(phone: string): string {
+  const normalized = normalizePhone(phone);
+  if (!normalized) return "/activer";
+  return `/activer?phone=${phoneToPathSegment(normalized)}`;
+}
+
+export function buildActivationUrl(siteUrl: string, phone: string): string {
+  const base = siteUrl.replace(/\/$/, "");
+  return `${base}${buildActivationPath(phone)}`;
+}
+
 export function buildActivationMessage(siteUrl: string, phone: string): string {
-  return `Activez votre compte ${siteUrl}/activer avec votre numéro ${formatPhoneDisplay(phone)}.`;
+  return `Activez votre compte ${buildActivationUrl(siteUrl, phone)} avec votre numéro ${formatPhoneDisplay(phone)}.`;
 }

@@ -10,6 +10,7 @@ type PhoneAuthFormProps = {
     prevState: AuthState,
     formData: FormData,
   ) => Promise<AuthState>;
+  defaultPhone?: string;
 };
 
 const initialState: AuthState = {};
@@ -99,7 +100,7 @@ function PasswordField({
   );
 }
 
-export function PhoneAuthForm({ mode, action }: PhoneAuthFormProps) {
+export function PhoneAuthForm({ mode, action, defaultPhone }: PhoneAuthFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
@@ -117,6 +118,7 @@ export function PhoneAuthForm({ mode, action }: PhoneAuthFormProps) {
           inputMode="tel"
           className={inputClass}
           placeholder="07 07 20 18 33"
+          defaultValue={defaultPhone}
         />
       </div>
 

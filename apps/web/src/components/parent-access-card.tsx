@@ -3,7 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CLUB } from "@/lib/club";
-import { buildActivationMessage, formatPhoneDisplay } from "@/lib/phone";
+import {
+  buildActivationMessage,
+  buildActivationPath,
+  formatPhoneDisplay,
+} from "@/lib/phone";
 import { formatRole } from "@/lib/roles";
 import { StatusBadge } from "@/components/status-badge";
 
@@ -27,6 +31,7 @@ export function ParentAccessCard({
   const [message, setMessage] = useState<string | null>(null);
 
   const activationText = buildActivationMessage(CLUB.siteUrl, phone);
+  const activationPath = buildActivationPath(phone);
   const isStaffHybrid = linkMode !== "parent";
   const staffLabel = registryRole ? formatRole(registryRole) : "membre staff";
 
@@ -97,7 +102,7 @@ export function ParentAccessCard({
             {isStaffHybrid ? (
               <>
                 1. Activez le compte staff sur{" "}
-                <Link href="/activer" className="font-medium underline">
+                <Link href={activationPath} className="font-medium underline">
                   /activer
                 </Link>{" "}
                 avec ce numéro (une seule fois).
@@ -108,7 +113,7 @@ export function ParentAccessCard({
             ) : (
               <>
                 1. Ouvrez{" "}
-                <Link href="/activer" className="font-medium underline">
+                <Link href={activationPath} className="font-medium underline">
                   /activer
                 </Link>{" "}
                 sur un téléphone (ou en navigation privée).
@@ -136,7 +141,7 @@ export function ParentAccessCard({
               Copier le message
             </button>
             <Link
-              href={activated ? "/login" : "/activer"}
+              href={activated ? "/login" : activationPath}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-green-300 px-4 py-2 text-sm font-medium text-green-800 hover:bg-white"

@@ -3,9 +3,19 @@ import { PhoneAuthForm } from "@/components/phone-auth-form";
 import { AuthLayout } from "@/components/auth-layout";
 import { activateAccount } from "@/app/auth/actions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { formatPhoneDisplay, phoneFromPathSegment } from "@/lib/phone";
 
-export default function ActiverPage() {
+export default async function ActiverPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ phone?: string }>;
+}) {
+  const params = await searchParams;
   const configured = isSupabaseConfigured();
+  const phoneSegment = params.phone?.trim() ?? "";
+  const defaultPhone = phoneSegment
+    ? formatPhoneDisplay(phoneFromPathSegment(phoneSegment) ?? phoneSegment)
+    : undefined;
 
   return (
     <AuthLayout
@@ -26,7 +36,11 @@ export default function ActiverPage() {
           </Link>
         </div>
       ) : (
-        <PhoneAuthForm mode="activate" action={activateAccount} />
+        <PhoneAuthForm
+          mode="activate"
+          action={activateAccount}
+          defaultPhone={defaultPhone}
+        />
       )}
     </AuthLayout>
   );
