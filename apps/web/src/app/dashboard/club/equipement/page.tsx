@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DashboardShell, requireStaff } from "@/lib/auth";
+import { DashboardShell, canManagePlayers, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EQUIPMENT_STATUS_LABELS } from "@/lib/club-modules/constants";
 import { ClubSection } from "@/components/club-ui";
@@ -35,10 +35,12 @@ export default async function EquipementPage({
   searchParams: Promise<{ groupe?: string; tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = resolveClubTab(params.tab, [...TABS], "suivi");
+  let activeTab = resolveClubTab(params.tab, [...TABS], "suivi");
   const { groupe } = params;
 
-  const { profile } = await requireStaff();
+  const { profile } = await requireClubViewer();
+  const canManage = canManagePlayers(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab !== "suivi") activeTab = "suivi";
   const supabase = await createClient();
 
   let playerQuery = supabase
@@ -94,7 +96,7 @@ export default async function EquipementPage({
       userName={profile.full_name ?? "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab === "suivi" ? (
+        canManage && activeTab === "suivi" ? (
           <Link href={tabHref("fiche")} className={primaryActionClass}>
             Mettre à jour une fiche
           </Link>
@@ -113,14 +115,18 @@ export default async function EquipementPage({
           preserveParams={["groupe"]}
           tabs={[
             { id: "suivi", label: "Suivi", count: rows.length },
-            { id: "fiche", label: "Fiche joueur" },
-            { id: "inventaire", label: "Inventaire", count: inventory?.length ?? 0 },
-            { id: "pret", label: "Prêts", count: loanedCount },
+            ...(canManage
+              ? [
+                  { id: "fiche", label: "Fiche joueur" },
+                  { id: "inventaire", label: "Inventaire", count: inventory?.length ?? 0 },
+                  { id: "pret", label: "Prêts", count: loanedCount },
+                ]
+              : []),
           ]}
         />
       </Suspense>
 
-      {activeTab === "fiche" ? (
+      {canManage && activeTab === "fiche" ? (
         <div className="max-w-xl">
           <InfoBanner title="Fiche équipement">
             <p>
@@ -134,7 +140,7 @@ export default async function EquipementPage({
         </div>
       ) : null}
 
-      {activeTab === "inventaire" ? (
+      {canManage && activeTab === "inventaire" ? (
         <div className="max-w-xl">
           <InfoBanner title="Inventaire club">
             <p>Ajoutez du matériel disponible pour les prêts aux joueurs.</p>
@@ -145,7 +151,7 @@ export default async function EquipementPage({
         </div>
       ) : null}
 
-      {activeTab === "pret" ? (
+      {canManage && activeTab === "pret" ? (
         <div className="max-w-xl">
           <InfoBanner title="Prêt matériel">
             <p>Associez un article disponible à un joueur avec une date de retour.</p>

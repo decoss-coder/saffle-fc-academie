@@ -162,7 +162,7 @@ export async function updateMember(
   const { data: existing } = await supabase
     .from("phone_registry")
     .select(
-      "phone_normalized, linked_user_id, role, full_name, position_title, player_id",
+      "id, phone_normalized, linked_user_id, role, full_name, position_title, player_id",
     )
     .eq("phone_normalized", oldPhone)
     .maybeSingle();
@@ -175,6 +175,7 @@ export async function updateMember(
     revalidatePath("/dashboard/admin/agents");
     revalidatePath("/dashboard/admin/telephones");
     revalidatePath("/dashboard/comite");
+    revalidatePath(`/dashboard/admin/agents/${existing.id}`);
     revalidatePath(`/dashboard/admin/agents/${phoneToPathSegment(oldPhone)}`);
     if (newPhone !== oldPhone) {
       revalidatePath(`/dashboard/admin/agents/${phoneToPathSegment(newPhone)}`);
@@ -226,39 +227,18 @@ export async function updateMember(
     return { error: "Ce numéro de téléphone est déjà utilisé." };
   }
 
-  const { error: insertError } = await supabase.from("phone_registry").insert({
-    phone_normalized: newPhone,
-    role,
-    full_name: fullName,
-    position_title: positionTitle,
-    player_id: existing.player_id,
-    linked_user_id: existing.linked_user_id,
-  });
-
-  if (insertError) {
-    return { error: "Impossible de mettre à jour le numéro de téléphone." };
-  }
-
-  await supabase
-    .from("committee_dues")
-    .update({ member_phone: newPhone })
-    .eq("member_phone", oldPhone);
-
-  await supabase
-    .from("staff_salary_lines")
-    .update({ beneficiary_phone: newPhone })
-    .eq("beneficiary_phone", oldPhone);
-
-  const { error: deleteError } = await supabase
+  const { error: updateError } = await supabase
     .from("phone_registry")
-    .delete()
+    .update({
+      phone_normalized: newPhone,
+      role,
+      full_name: fullName,
+      position_title: positionTitle,
+    })
     .eq("phone_normalized", oldPhone);
 
-  if (deleteError) {
-    return {
-      error:
-        "Nouveau numéro enregistré mais l'ancienne fiche n'a pas pu être retirée. Contactez le support.",
-    };
+  if (updateError) {
+    return { error: "Impossible de mettre à jour le numéro de téléphone." };
   }
 
   if (existing.linked_user_id) {
@@ -287,7 +267,7 @@ export async function updateMember(
 
   return {
     success: `${fullName} mis à jour avec le nouveau numéro.`,
-    redirectTo: `/dashboard/admin/agents/${phoneToPathSegment(newPhone)}${query}`,
+    redirectTo: `/dashboard/admin/agents/${existing.id}${query}`,
   };
 }
 

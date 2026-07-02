@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { canManagePhones, DashboardShell, requireStaff } from "@/lib/auth";
+import { canManagePhones, DashboardShell, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRole } from "@/lib/roles";
 import { rowCompact } from "@/lib/dashboard-ui";
@@ -34,7 +34,7 @@ export default async function AdminParentsPage({
   const activeTab = resolveClubTab(params.statut, [...TABS], "tous") as
     | (typeof TABS)[number];
 
-  const { user, profile } = await requireStaff();
+  const { user, profile } = await requireClubViewer();
   const supabase = await createClient();
   const allParents = await fetchParentDirectory(supabase);
   const canManage = canManagePhones(profile.role, profile.isSuperAdmin);

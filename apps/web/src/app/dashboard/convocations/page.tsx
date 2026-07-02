@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DashboardShell, requireConvocationStaff } from "@/lib/auth";
+import {
+  DashboardShell,
+  canManageConvocations,
+  requireClubViewer,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { InfoBanner } from "@/components/info-banner";
 import { primaryActionClass } from "@/lib/dashboard-ui";
@@ -42,15 +46,19 @@ function aggregateConvocations(
   });
 }
 
+type ConvocationsTab = "liste" | "creer";
+
 export default async function ConvocationsPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = params.tab === "creer" ? "creer" : "liste";
+  let activeTab: ConvocationsTab = params.tab === "creer" ? "creer" : "liste";
 
-  const { user, profile } = await requireConvocationStaff();
+  const { user, profile } = await requireClubViewer();
+  const canManage = canManageConvocations(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab === "creer") activeTab = "liste";
   const supabase = await createClient();
 
   const { data: players } = await supabase
@@ -108,7 +116,7 @@ export default async function ConvocationsPage({
       userName={profile.full_name || user.email || "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab === "liste" ? (
+        canManage && activeTab === "liste" ? (
           <Link
             href="/dashboard/convocations?tab=creer"
             className={primaryActionClass}
@@ -122,10 +130,11 @@ export default async function ConvocationsPage({
         <ConvocationsTabs
           activeTab={activeTab}
           listCount={allConvocations.length}
+          canManage={canManage}
         />
       </Suspense>
 
-      {activeTab === "creer" ? (
+      {canManage && activeTab === "creer" ? (
         <div className="space-y-4">
           <InfoBanner title="Créer une convocation">
             <p>
@@ -140,7 +149,7 @@ export default async function ConvocationsPage({
           />
         </div>
       ) : (
-        <ConvocationsList upcoming={upcoming} past={past} />
+        <ConvocationsList upcoming={upcoming} past={past} canCreate={canManage} />
       )}
     </DashboardShell>
   );

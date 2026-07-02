@@ -6,11 +6,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 type ConvocationsTabsProps = {
   activeTab: "liste" | "creer";
   listCount: number;
+  canManage?: boolean;
 };
 
 export function ConvocationsTabs({
   activeTab,
   listCount,
+  canManage = true,
 }: ConvocationsTabsProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -43,9 +45,11 @@ export function ConvocationsTabs({
           {listCount}
         </span>
       </Link>
-      <Link href={buildHref("creer")} className={tabClass("creer")}>
-        Créer
-      </Link>
+      {canManage && (
+        <Link href={buildHref("creer")} className={tabClass("creer")}>
+          Créer
+        </Link>
+      )}
     </nav>
   );
 }

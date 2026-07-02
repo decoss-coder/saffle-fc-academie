@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DashboardShell, requireStaff } from "@/lib/auth";
+import { DashboardShell, canManagePlayers, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ClubSection } from "@/components/club-ui";
 import { ClubModuleTabs } from "@/components/club-module-tabs";
@@ -29,9 +29,11 @@ export default async function MedicalPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = resolveClubTab(params.tab, [...TABS], "suivi");
+  let activeTab = resolveClubTab(params.tab, [...TABS], "suivi");
 
-  const { profile } = await requireStaff();
+  const { profile } = await requireClubViewer();
+  const canManage = canManagePlayers(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab === "enregistrer") activeTab = "suivi";
   const supabase = await createClient();
 
   const { data: players } = await supabase
@@ -64,7 +66,7 @@ export default async function MedicalPage({
       userName={profile.full_name ?? "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab === "suivi" ? (
+        canManage && activeTab === "suivi" ? (
           <Link
             href="/dashboard/club/medical?tab=enregistrer"
             className={primaryActionClass}
@@ -85,7 +87,7 @@ export default async function MedicalPage({
           activeTab={activeTab}
           tabs={[
             { id: "suivi", label: "Suivi", count: playerList.length },
-            { id: "enregistrer", label: "Enregistrer" },
+            ...(canManage ? [{ id: "enregistrer", label: "Enregistrer" }] : []),
           ]}
         />
       </Suspense>
@@ -96,7 +98,7 @@ export default async function MedicalPage({
         </p>
       ) : null}
 
-      {activeTab === "enregistrer" ? (
+      {canManage && activeTab === "enregistrer" ? (
         <div className="max-w-2xl space-y-4">
           <InfoBanner title="Assurance & certificat">
             <p>

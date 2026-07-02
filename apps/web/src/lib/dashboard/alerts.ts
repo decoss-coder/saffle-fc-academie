@@ -7,6 +7,7 @@ import {
   canManagePhones,
   canManagePlayers,
   canManageClub,
+  canViewClubOperations,
 } from "@/lib/auth";
 
 export type AlertPriority = "critical" | "high" | "normal";
@@ -113,7 +114,7 @@ export function buildStaffAlerts(
     });
   }
 
-  if (canManageClub(role) && counts.expiringMedicalCerts > 0) {
+  if ((canViewClubOperations(role) || canManageClub(role)) && counts.expiringMedicalCerts > 0) {
     alerts.push({
       id: "medical-expiring",
       priority: "high",
@@ -225,7 +226,7 @@ export function buildStaffKpis(
 ): DashboardKpi[] {
   const kpis: DashboardKpi[] = [];
 
-  if (canManagePlayers(role)) {
+  if (canViewClubOperations(role)) {
     kpis.push({
       label: "Joueurs actifs",
       value: counts.activePlayers,

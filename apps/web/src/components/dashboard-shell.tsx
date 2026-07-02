@@ -9,10 +9,10 @@ import type { BreadcrumbItem } from "@/lib/dashboard-ui";
 import {
   canManageBudget,
   canManageClub,
-  canManageConvocations,
   canManagePhones,
-  canManagePlayers,
+  canViewClubOperations,
   canUploadDocuments,
+  isCommitteeRole,
   isParentRole,
   isPlayerAccountRole,
 } from "@/lib/auth";
@@ -90,7 +90,7 @@ function buildNavItems(userRole: string, showFamilyNav: boolean) {
     });
   }
 
-  if (canManagePlayers(userRole)) {
+  if (canViewClubOperations(userRole)) {
     items.push(
       {
         href: "/dashboard/joueurs",
@@ -110,7 +110,7 @@ function buildNavItems(userRole: string, showFamilyNav: boolean) {
     );
   }
 
-  if (canManageConvocations(userRole)) {
+  if (canViewClubOperations(userRole)) {
     items.push({
       href: "/dashboard/convocations",
       label: "Convocations",
@@ -118,7 +118,7 @@ function buildNavItems(userRole: string, showFamilyNav: boolean) {
     });
   }
 
-  if (canManageClub(userRole)) {
+  if (canViewClubOperations(userRole) || canManageClub(userRole)) {
     items.push({
       href: "/dashboard/club",
       label: "Vie du club",
@@ -166,7 +166,7 @@ function buildNavItems(userRole: string, showFamilyNav: boolean) {
     });
   }
 
-  if (canManagePhones(userRole)) {
+  if (canManagePhones(userRole) || isCommitteeRole(userRole)) {
     items.push({
       href: "/dashboard/admin/agents",
       label: "Agents",

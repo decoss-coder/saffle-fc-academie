@@ -1,7 +1,7 @@
 import type { StatusVariant } from "@/lib/dashboard-ui";
 import {
   canManagePayments,
-  canManagePlayers,
+  canViewClubOperations,
 } from "@/lib/auth";
 
 export type ClubRhythmMetric = {
@@ -44,7 +44,7 @@ export function buildClubRhythm(
 ): ClubRhythmMetric[] {
   const metrics: ClubRhythmMetric[] = [];
 
-  if (canManagePlayers(role)) {
+  if (canViewClubOperations(role)) {
     metrics.push({
       label: "Présences",
       value:

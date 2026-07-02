@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatEventType } from "@/lib/convocations/constants";
 import { unwrapRelation } from "@/lib/supabase/relation";
-import { canManageConvocations } from "@/lib/auth";
+import { canManageConvocations, canViewClubOperations } from "@/lib/auth";
 
 export type UpcomingEvent = {
   id: string;
@@ -50,7 +50,7 @@ export async function fetchStaffUpcomingEvents(
   supabase: SupabaseClient,
   role: string,
 ): Promise<UpcomingEvent[]> {
-  if (!canManageConvocations(role)) return [];
+  if (!canViewClubOperations(role) && !canManageConvocations(role)) return [];
 
   const now = new Date().toISOString();
   const { data: convocations } = await supabase

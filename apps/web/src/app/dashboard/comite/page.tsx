@@ -39,7 +39,7 @@ export default async function ComitePage({
 
   const { data: members } = await supabase
     .from("phone_registry")
-    .select("phone_normalized, full_name, role, position_title")
+    .select("id, phone_normalized, full_name, role, position_title")
     .in("role", [...COMMITTEE_ROLES])
     .order("full_name");
 
@@ -127,7 +127,7 @@ export default async function ComitePage({
             {(members ?? []).map((m) => (
               <ClickableCard
                 key={m.phone_normalized}
-                href={staffMemberHref(m.phone_normalized, { from: "comite" })}
+                href={staffMemberHref(m.id, { from: "comite" })}
               >
                 <p className="font-medium text-green-900">{m.full_name}</p>
                 <p className="text-green-700">

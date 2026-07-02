@@ -23,6 +23,7 @@ export type ConvocationListItem = {
 type ConvocationsListProps = {
   upcoming: ConvocationListItem[];
   past: ConvocationListItem[];
+  canCreate?: boolean;
 };
 
 function ConvocationCard({ item }: { item: ConvocationListItem }) {
@@ -98,15 +99,21 @@ function ConvocationSection({
   );
 }
 
-export function ConvocationsList({ upcoming, past }: ConvocationsListProps) {
+export function ConvocationsList({
+  upcoming,
+  past,
+  canCreate = true,
+}: ConvocationsListProps) {
   const total = upcoming.length + past.length;
 
   if (!total) {
     return (
       <EmptyState message="Aucune convocation pour le moment.">
-        <Link href="/dashboard/convocations?tab=creer" className={primaryActionClass}>
-          Créer une convocation
-        </Link>
+        {canCreate && (
+          <Link href="/dashboard/convocations?tab=creer" className={primaryActionClass}>
+            Créer une convocation
+          </Link>
+        )}
       </EmptyState>
     );
   }

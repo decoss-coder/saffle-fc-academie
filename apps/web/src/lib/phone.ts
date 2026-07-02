@@ -1,27 +1,33 @@
+import { parsePhoneNumberFromString } from "libphonenumber-js";
+
 /** Normalise un numéro vers le format international (+...) */
 export function normalizePhone(raw: string): string | null {
-  const digits = raw.replace(/\D/g, "");
+  const value = raw.trim();
+  const digits = value.replace(/\D/g, "");
   if (!digits) return null;
 
-  if (
-    digits.length >= 11 &&
-    !digits.startsWith("225") &&
-    !digits.startsWith("0")
-  ) {
-    return `+${digits}`;
+  const internationalValue =
+    value.startsWith("+")
+      ? value
+      : digits.startsWith("00") && digits.length > 11
+        ? `+${digits.slice(2)}`
+        : digits.length >= 11 && !digits.startsWith("0")
+          ? `+${digits}`
+          : null;
+
+  if (internationalValue) {
+    const parsed = parsePhoneNumberFromString(internationalValue);
+    if (parsed?.isValid()) {
+      return parsed.number;
+    }
   }
 
-  let normalized = digits;
-
-  if (normalized.length === 10 && normalized.startsWith("0")) {
-    normalized = `225${normalized}`;
+  const localParsed = parsePhoneNumberFromString(value, "CI");
+  if (localParsed?.isValid()) {
+    return localParsed.number;
   }
 
-  if (normalized.length < 11) {
-    return null;
-  }
-
-  return `+${normalized}`;
+  return null;
 }
 
 /** Segment d'URL sans caractères spéciaux (évite les 404 avec + / %2B). */
@@ -78,4 +84,3 @@ export function maskPhoneDisplay(normalizedPhone: string): string {
 export function buildActivationMessage(siteUrl: string, phone: string): string {
   return `Activez votre compte ${siteUrl}/activer avec votre numéro ${formatPhoneDisplay(phone)}.`;
 }
-

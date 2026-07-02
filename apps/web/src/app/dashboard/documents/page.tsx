@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DashboardShell, requireStaff } from "@/lib/auth";
+import { DashboardShell, canManagePlayers, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PlayerDocumentsList } from "@/components/player-documents-list";
 import { unwrapRelation } from "@/lib/supabase/relation";
@@ -12,7 +12,8 @@ export default async function StaffDocumentsPage({
   const params = await searchParams;
   const filter = params.statut === "pending" ? "pending" : null;
 
-  const { user, profile } = await requireStaff();
+  const { user, profile } = await requireClubViewer();
+  const canReview = canManagePlayers(profile.role, profile.isSuperAdmin);
   const supabase = await createClient();
 
   let query = supabase
@@ -90,7 +91,7 @@ export default async function StaffDocumentsPage({
       </div>
 
       <div className="mt-4">
-        <PlayerDocumentsList documents={documents} canReview showPlayerLink />
+        <PlayerDocumentsList documents={documents} canReview={canReview} showPlayerLink />
       </div>
     </DashboardShell>
   );

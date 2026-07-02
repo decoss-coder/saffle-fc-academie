@@ -5,6 +5,7 @@ import {
   canManagePhones,
   canManagePlayers,
   canManageClub,
+  canViewClubOperations,
   isParentRole,
   getLinkedPlayerIds,
 } from "@/lib/auth";
@@ -74,7 +75,7 @@ async function fetchRhythmRawCounts(
   monthStart.setHours(0, 0, 0, 0);
 
   const [weeklyAbsencesResult, monthDuesResult] = await Promise.all([
-    canManagePlayers(role)
+    canViewClubOperations(role)
       ? supabase
           .from("convocation_entries")
           .select("*, convocations!inner(event_type, event_date)", {
@@ -140,7 +141,7 @@ async function fetchRawCounts(
           .eq("status", "pending")
           .eq("payment_method", "wave")
       : Promise.resolve({ count: 0 }),
-    canManagePlayers(role)
+    canViewClubOperations(role)
       ? supabase
           .from("player_documents")
           .select("*", { count: "exact", head: true })
@@ -171,7 +172,7 @@ async function fetchRawCounts(
           .select("*", { count: "exact", head: true })
           .eq("status", "overdue")
       : Promise.resolve({ count: 0 }),
-    canManageClub(role)
+    canViewClubOperations(role) || canManageClub(role)
       ? supabase
           .from("players")
           .select("*", { count: "exact", head: true })

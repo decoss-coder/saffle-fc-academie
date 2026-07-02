@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { navActionClass, primaryActionClass } from "@/lib/dashboard-ui";
-import { DashboardShell, requireStaff } from "@/lib/auth";
+import { DashboardShell, canManagePlayers, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { DISCIPLINE_STATUS_LABELS } from "@/lib/club-modules/constants";
 import { ClubSection } from "@/components/club-ui";
@@ -21,9 +21,11 @@ export default async function DisciplinePage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = resolveClubTab(params.tab, [...TABS], "suivi");
+  let activeTab = resolveClubTab(params.tab, [...TABS], "suivi");
 
-  const { profile } = await requireStaff();
+  const { profile } = await requireClubViewer();
+  const canManage = canManagePlayers(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab === "enregistrer") activeTab = "suivi";
   const supabase = await createClient();
 
   const { data: players } = await supabase
@@ -59,7 +61,7 @@ export default async function DisciplinePage({
       userName={profile.full_name ?? "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab !== "enregistrer" ? (
+        canManage && activeTab !== "enregistrer" ? (
           <Link
             href="/dashboard/club/discipline?tab=enregistrer"
             className={primaryActionClass}
@@ -80,7 +82,7 @@ export default async function DisciplinePage({
           activeTab={activeTab}
           tabs={[
             { id: "suivi", label: "Surveillance", count: watched.length },
-            { id: "enregistrer", label: "Enregistrer" },
+            ...(canManage ? [{ id: "enregistrer", label: "Enregistrer" }] : []),
             { id: "historique", label: "Historique", count: records?.length ?? 0 },
           ]}
         />
@@ -91,7 +93,7 @@ export default async function DisciplinePage({
         notification (doc. Bakagnoko).
       </p>
 
-      {activeTab === "enregistrer" ? (
+      {canManage && activeTab === "enregistrer" ? (
         <div className="max-w-xl space-y-4">
           <InfoBanner title="Nouvel enregistrement">
             <p>

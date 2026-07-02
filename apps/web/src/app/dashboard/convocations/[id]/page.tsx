@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DashboardShell, requireConvocationStaff } from "@/lib/auth";
+import {
+  DashboardShell,
+  canManageConvocations,
+  requireClubViewer,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   formatDateTime,
@@ -17,7 +21,8 @@ export default async function ConvocationDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { user, profile } = await requireConvocationStaff();
+  const { user, profile } = await requireClubViewer();
+  const canManage = canManageConvocations(profile.role, profile.isSuperAdmin);
   const supabase = await createClient();
 
   const { data: convocation } = await supabase
@@ -89,7 +94,7 @@ export default async function ConvocationDetailPage({
         </p>
       </div>
 
-      {isTraining && isPast && (
+      {canManage && isTraining && isPast && (
         <ConvocationAttendanceForm
           convocationId={convocation.id}
           isTraining={isTraining}

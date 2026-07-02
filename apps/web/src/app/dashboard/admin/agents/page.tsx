@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DashboardShell, requireAdmin } from "@/lib/auth";
+import {
+  DashboardShell,
+  canManagePhones,
+  requireCommitteeViewer,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRole } from "@/lib/roles";
 import { rowCompact, primaryActionClass } from "@/lib/dashboard-ui";
@@ -30,15 +34,17 @@ export default async function AdminAgentsPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = resolveClubTab(params.tab, [...TABS], "liste") as (typeof TABS)[number];
+  let activeTab = resolveClubTab(params.tab, [...TABS], "liste") as (typeof TABS)[number];
 
-  const { user, profile } = await requireAdmin();
+  const { user, profile } = await requireCommitteeViewer();
+  const canManage = canManagePhones(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab !== "liste") activeTab = "liste";
   const supabase = await createClient();
 
   const { data: rows } = await supabase
     .from("phone_registry")
     .select(
-      "phone_normalized, role, full_name, position_title, linked_user_id, created_at",
+      "id, phone_normalized, role, full_name, position_title, linked_user_id, created_at",
     )
     .neq("role", "parent")
     .order("created_at", { ascending: false });
@@ -64,7 +70,7 @@ export default async function AdminAgentsPage({
       userName={profile.full_name || user.email || "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab === "liste" ? (
+        canManage && activeTab === "liste" ? (
           <Link
             href="/dashboard/admin/agents?tab=ajouter"
             className={primaryActionClass}
@@ -79,10 +85,11 @@ export default async function AdminAgentsPage({
           activeTab={activeTab}
           agentsCount={entries.length}
           pendingCount={pendingCount}
+          canManage={canManage}
         />
       </Suspense>
 
-      {activeTab === "import" ? (
+      {canManage && activeTab === "import" ? (
         <InfoBanner title="Import en masse">
           <p>
             Enregistrez le bureau, les joueurs U12 et U16 en un clic. L&apos;import
@@ -100,7 +107,7 @@ export default async function AdminAgentsPage({
         </InfoBanner>
       ) : null}
 
-      {activeTab === "ajouter" ? (
+      {canManage && activeTab === "ajouter" ? (
         <div className="max-w-2xl space-y-4">
           <InfoBanner title="Enregistrer un agent">
             <p>
@@ -154,7 +161,7 @@ export default async function AdminAgentsPage({
                   </td>
                   <td className={rowCompact}>
                     <Link
-                      href={staffMemberHref(entry.phone_normalized)}
+                      href={staffMemberHref(entry.id)}
                       className="font-medium text-green-900 underline hover:text-green-950"
                     >
                       {entry.full_name ?? "—"}
@@ -176,10 +183,10 @@ export default async function AdminAgentsPage({
                   <td className={rowCompact}>
                     <div className="flex flex-wrap gap-2">
                       <Link
-                        href={staffMemberHref(entry.phone_normalized)}
+                        href={staffMemberHref(entry.id)}
                         className="rounded-full border border-green-300 px-3 py-1 text-xs font-medium text-green-800 hover:bg-green-50"
                       >
-                        Modifier
+                        {canManage ? "Modifier" : "Voir"}
                       </Link>
                     </div>
                   </td>

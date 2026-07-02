@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { canManagePhones, DashboardShell, requireStaff } from "@/lib/auth";
+import { canManagePhones, DashboardShell, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRole } from "@/lib/roles";
 import { normalizePhone } from "@/lib/phone";
@@ -72,7 +72,7 @@ export default async function AdminParentDetailPage({
   const { key } = await params;
   const { tab } = await searchParams;
 
-  const { user, profile } = await requireStaff();
+  const { user, profile } = await requireClubViewer();
   const supabase = await createClient();
 
   let parent;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DashboardShell, requireStaff } from "@/lib/auth";
+import { DashboardShell, canManagePlayers, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PLAYER_GROUPS } from "@/lib/players/constants";
 import { ClubSection } from "@/components/club-ui";
@@ -19,12 +19,14 @@ export default async function PlanningPage({
   searchParams: Promise<{ groupe?: string; tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = resolveClubTab(params.tab, [...TABS], "vue");
+  let activeTab = resolveClubTab(params.tab, [...TABS], "vue");
   const activeTeam =
     PLAYER_GROUPS.find((g) => g.team === params.groupe)?.team ??
     PLAYER_GROUPS[0].team;
 
-  const { profile } = await requireStaff();
+  const { profile } = await requireClubViewer();
+  const canManage = canManagePlayers(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab === "planifier") activeTab = "vue";
   const supabase = await createClient();
 
   const { data: schedules } = await supabase
@@ -68,7 +70,7 @@ export default async function PlanningPage({
       userName={profile.full_name ?? "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab === "vue" ? (
+        canManage && activeTab === "vue" ? (
           <Link href={planifierHref} className={primaryActionClass}>
             Planifier un créneau
           </Link>
@@ -87,7 +89,7 @@ export default async function PlanningPage({
           preserveParams={["groupe"]}
           tabs={[
             { id: "vue", label: "Vue d'ensemble", count: schedules?.length ?? 0 },
-            { id: "planifier", label: "Planifier" },
+            ...(canManage ? [{ id: "planifier", label: "Planifier" }] : []),
           ]}
         />
       </Suspense>
@@ -145,7 +147,7 @@ export default async function PlanningPage({
         </>
       ) : null}
 
-      {activeTab === "planifier" ? (
+      {canManage && activeTab === "planifier" ? (
         <div className="space-y-6">
           <GroupTabs
             variant="pill"

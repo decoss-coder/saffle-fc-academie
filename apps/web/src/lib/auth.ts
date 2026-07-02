@@ -55,11 +55,32 @@ const MANAGE_PLAYERS_ROLES = new Set(["admin", "president", "coach"]);
 const ADMIN_ROLES = new Set(["admin", "president"]);
 const TREASURER_ROLES = new Set(["admin", "president", "treasurer"]);
 const CONVOCATION_ROLES = new Set(["admin", "president", "coach"]);
+const COMMITTEE_ROLES = new Set([
+  "admin",
+  "president",
+  "board",
+  "treasurer",
+  "communication",
+  "logistics",
+]);
 const PARENT_ROLES = new Set(["parent"]);
 const PLAYER_ACCOUNT_ROLES = new Set(["player_formation", "player_team_a"]);
 
 export function canManagePlayers(role: string, isSuperAdmin?: boolean) {
   return elevated(role, isSuperAdmin) || MANAGE_PLAYERS_ROLES.has(role);
+}
+
+export function isCommitteeRole(role: string, isSuperAdmin?: boolean) {
+  return elevated(role, isSuperAdmin) || COMMITTEE_ROLES.has(role);
+}
+
+export function canViewClubOperations(role: string, isSuperAdmin?: boolean) {
+  return (
+    elevated(role, isSuperAdmin) ||
+    MANAGE_PLAYERS_ROLES.has(role) ||
+    TREASURER_ROLES.has(role) ||
+    COMMITTEE_ROLES.has(role)
+  );
 }
 
 export function canManagePhones(role: string, isSuperAdmin?: boolean) {
@@ -140,6 +161,22 @@ export async function requireAdmin() {
 export async function requireStaff() {
   const session = await requireUser();
   if (!canManagePlayers(session.profile.role, session.profile.isSuperAdmin)) {
+    redirect("/dashboard");
+  }
+  return session;
+}
+
+export async function requireClubViewer() {
+  const session = await requireUser();
+  if (!canViewClubOperations(session.profile.role, session.profile.isSuperAdmin)) {
+    redirect("/dashboard");
+  }
+  return session;
+}
+
+export async function requireCommitteeViewer() {
+  const session = await requireUser();
+  if (!isCommitteeRole(session.profile.role, session.profile.isSuperAdmin)) {
     redirect("/dashboard");
   }
   return session;

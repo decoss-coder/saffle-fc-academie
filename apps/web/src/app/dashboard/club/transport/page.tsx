@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { navActionClass, primaryActionClass } from "@/lib/dashboard-ui";
-import { DashboardShell, requireStaff } from "@/lib/auth";
+import { DashboardShell, canManagePlayers, requireClubViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ClubSection } from "@/components/club-ui";
 import { ClubModuleTabs } from "@/components/club-module-tabs";
@@ -17,9 +17,11 @@ export default async function TransportPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const params = await searchParams;
-  const activeTab = resolveClubTab(params.tab, [...TABS], "liste");
+  let activeTab = resolveClubTab(params.tab, [...TABS], "liste");
 
-  const { profile } = await requireStaff();
+  const { profile } = await requireClubViewer();
+  const canManage = canManagePlayers(profile.role, profile.isSuperAdmin);
+  if (!canManage && activeTab === "creer") activeTab = "liste";
   const supabase = await createClient();
 
   const { data: players } = await supabase
@@ -47,7 +49,7 @@ export default async function TransportPage({
       userName={profile.full_name ?? "Utilisateur"}
       userRole={profile.role}
       actions={
-        activeTab === "liste" ? (
+        canManage && activeTab === "liste" ? (
           <Link
             href="/dashboard/club/transport?tab=creer"
             className={primaryActionClass}
@@ -68,12 +70,12 @@ export default async function TransportPage({
           activeTab={activeTab}
           tabs={[
             { id: "liste", label: "Demandes", count: pendingCount },
-            { id: "creer", label: "Créer" },
+            ...(canManage ? [{ id: "creer", label: "Créer" }] : []),
           ]}
         />
       </Suspense>
 
-      {activeTab === "creer" ? (
+      {canManage && activeTab === "creer" ? (
         <div className="max-w-2xl space-y-4">
           <InfoBanner title="Demande de transport">
             <p>

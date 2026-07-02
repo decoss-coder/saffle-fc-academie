@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { DashboardShell, requireUser, canManagePlayers, canManagePayments, isParentRole } from "@/lib/auth";
+import { DashboardShell, requireUser, canManagePlayers, canManagePayments, canViewClubOperations, isParentRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ClickableCard } from "@/components/clickable-card";
 import { NavIconForHref } from "@/components/nav-icons";
@@ -51,17 +50,18 @@ function metricLabel(key: string, counts: Record<string, number>): string {
 export default async function ClubHubPage() {
   const { profile } = await requireUser();
   const isStaff = canManagePlayers(profile.role);
+  const canViewClub = canViewClubOperations(profile.role, profile.isSuperAdmin);
   const isParent = isParentRole(profile.role);
   const isTreasurer = canManagePayments(profile.role);
 
   const modules = STAFF_MODULES.filter((m) => {
     if (m.href.includes("matchs") || m.href.includes("interessement")) {
-      return isTreasurer || isStaff;
+      return canViewClub || isTreasurer || isStaff;
     }
     if (m.href.includes("aides") || m.href.includes("transport")) {
-      return isStaff || isParent;
+      return canViewClub || isStaff || isParent;
     }
-    return isStaff;
+    return canViewClub || isStaff;
   });
 
   const supabase = await createClient();
