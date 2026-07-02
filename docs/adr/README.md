@@ -28,6 +28,7 @@ Chaque ADR suit la structure :
 | [0011](./0011-resolve-club-tab-serveur.md) | `resolveClubTab` extrait en utilitaire serveur (fix crash Membres & accès) | Accepté |
 | [0012](./0012-annuaire-administration-parents-comite-agents.md) | Annuaire administration — Parents (Club), Comité + Agents, fiche éditable | Accepté |
 | [0013](./0013-acces-comite-sidebar-admin-restreint.md) | Accès comité au périmètre admin avec restrictions par poste | Accepté |
+| [0014](./0014-identifiants-stables-telephone-reinitialisation.md) | Identifiants stables staff, normalisation téléphone et réinitialisation d'activation | Accepté |
 
 ## Créer un nouvel ADR
 
