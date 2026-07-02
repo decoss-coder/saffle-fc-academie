@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import type { PaymentFormState } from "@/app/dashboard/paiements/actions";
 import {
   FieldError,
@@ -29,6 +30,7 @@ export function CreateIndividualDueForm({
   action,
 }: CreateIndividualDueFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
   const [playerError, setPlayerError] = useState<string | undefined>();
   const [labelError, setLabelError] = useState<string | undefined>();
   const [amountError, setAmountError] = useState<string | undefined>();

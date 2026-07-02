@@ -1,3 +1,7 @@
+"use client";
+
+import { useActionRefresh } from "@/lib/use-action-refresh";
+
 const inputClass =
   "w-full rounded-xl border border-green-200 bg-white px-4 py-3 text-sm text-green-950 outline-none ring-green-600 focus:ring-2";
 
@@ -36,10 +40,14 @@ export function ClubCard({ children }: { children: React.ReactNode }) {
 export function ClubFormMessages({
   error,
   success,
+  pending = false,
 }: {
   error?: string;
   success?: string;
+  pending?: boolean;
 }) {
+  useActionRefresh({ success }, pending);
+
   return (
     <>
       {error && (

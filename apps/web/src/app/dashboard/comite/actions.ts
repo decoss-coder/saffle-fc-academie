@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireFinanceManager, requireCommitteeMember } from "@/lib/permissions";
@@ -20,9 +20,11 @@ function num(v: FormDataEntryValue | null) {
 }
 
 function revalidateComite() {
-  revalidatePath("/dashboard/comite");
-  revalidatePath("/dashboard/comite/mes-cotisations");
-  revalidatePath("/dashboard/budget");
+  revalidateDashboard(
+    "/dashboard/comite",
+    "/dashboard/comite/mes-cotisations",
+    "/dashboard/budget",
+  );
 }
 
 export async function createCommitteeDue(

@@ -55,7 +55,7 @@ export function BudgetLineForm({ budgetId, disabled }: { budgetId: string; disab
         <input name="label" required placeholder="Libellé" className={`sm:col-span-2 ${inputClass}`} />
         <input name="amount_planned" type="number" min={0} required placeholder="Montant FCFA" className={inputClass} />
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Ajouter
           </button>
@@ -72,7 +72,7 @@ export function SubmitBudgetForm({ budgetId, canSubmit }: { budgetId: string; ca
   return (
     <form action={action}>
       <input type="hidden" name="budget_id" value={budgetId} />
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
       <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
         Soumettre au bureau (SG + Président + TG)
       </button>
@@ -111,7 +111,7 @@ export function SignBudgetPanel({
           </li>
         ))}
       </ul>
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
       <div className="mt-4 flex flex-wrap gap-2">
         {roles.map(({ role, can }) =>
           can && !signed.has(role) ? (
@@ -176,7 +176,7 @@ export function ReceiptForm({
           ))}
         </select>
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Enregistrer recette
           </button>
@@ -217,7 +217,7 @@ export function ExpenseForm({
           ))}
         </select>
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Enregistrer dépense
           </button>
@@ -249,7 +249,7 @@ export function OverBudgetPanel({
   return (
     <ClubCard>
       <h3 className="font-medium text-red-900">Dépenses hors budget — approbation SG + Président</h3>
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
       <div className="mt-4 space-y-4">
         {pendingList.map((e) => {
           const signed = new Set(e.signoffs.filter((s) => s.decision === "approved").map((s) => s.signoff_role));

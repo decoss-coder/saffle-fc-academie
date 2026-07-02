@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import type { ConvocationFormState } from "@/app/dashboard/convocations/actions";
 import { formatCategory } from "@/lib/players/constants";
 import { matriculeClass } from "@/lib/dashboard-ui";
@@ -51,6 +52,7 @@ export function CreateConvocationForm({
   expanded = false,
 }: CreateConvocationFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
   const [playerError, setPlayerError] = useState<string | undefined>();

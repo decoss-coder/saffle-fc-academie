@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff, requireTreasurer, requireUser } from "@/lib/auth";
 import { notifyPlayerStakeholders } from "@/lib/notifications/actions";
@@ -37,7 +37,7 @@ export async function saveTrainingSchedule(
   });
 
   if (error) return { error: "Impossible d'enregistrer le créneau." };
-  revalidatePath("/dashboard/club/planning");
+  revalidateDashboard("/dashboard/club/planning");
   return { success: "Créneau d'entraînement ajouté." };
 }
 
@@ -69,7 +69,7 @@ export async function updateTrainingSchedule(
     .eq("id", scheduleId);
 
   if (error) return { error: "Modification impossible." };
-  revalidatePath("/dashboard/club/planning");
+  revalidateDashboard("/dashboard/club/planning");
   return { success: "Créneau mis à jour." };
 }
 
@@ -87,7 +87,7 @@ export async function deleteTrainingSchedule(
     .eq("id", scheduleId);
 
   if (error) return { error: "Suppression impossible." };
-  revalidatePath("/dashboard/club/planning");
+  revalidateDashboard("/dashboard/club/planning");
   return { success: "Créneau supprimé." };
 }
 
@@ -111,7 +111,7 @@ export async function updateTrainingTarget(
   });
 
   if (error) return { error: "Mise à jour impossible." };
-  revalidatePath("/dashboard/club/planning");
+  revalidateDashboard("/dashboard/club/planning");
   return { success: `Objectif ${team} mis à jour.` };
 }
 
@@ -137,8 +137,8 @@ export async function savePlayerEquipment(
   });
 
   if (error) return { error: "Enregistrement équipement impossible." };
-  revalidatePath("/dashboard/club/equipement");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/club/equipement");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
   return { success: "Équipement enregistré." };
 }
 
@@ -157,7 +157,7 @@ export async function addInventoryItem(
   if (error || !text(formData.get("label"))) {
     return { error: "Libellé requis." };
   }
-  revalidatePath("/dashboard/club/equipement");
+  revalidateDashboard("/dashboard/club/equipement");
   return { success: "Article ajouté à l'inventaire." };
 }
 
@@ -181,7 +181,7 @@ export async function loanEquipment(
     .update({ status: "loaned" })
     .eq("id", itemId);
 
-  revalidatePath("/dashboard/club/equipement");
+  revalidateDashboard("/dashboard/club/equipement");
   return { success: "Prêt enregistré." };
 }
 
@@ -223,8 +223,8 @@ export async function addDisciplineRecord(
     });
   }
 
-  revalidatePath("/dashboard/club/discipline");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/club/discipline");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
   return { success: "Enregistrement discipline ajouté." };
 }
 
@@ -292,8 +292,8 @@ export async function saveMedicalInfo(
     .eq("id", playerId);
 
   if (error) return { error: "Mise à jour médicale impossible." };
-  revalidatePath("/dashboard/club/medical");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/club/medical");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
   return { success: "Informations médicales enregistrées." };
 }
 
@@ -352,7 +352,7 @@ export async function createMatchWithBonuses(
     }
   }
 
-  revalidatePath("/dashboard/club/matchs");
+  revalidateDashboard("/dashboard/club/matchs");
   return {
     success: isVictory
       ? `Match enregistré — primes ${bonusAmount} FCFA pour ${team}.`
@@ -393,7 +393,7 @@ export async function createProfitSharing(
   });
 
   if (error) return { error: "Intéressement impossible à créer." };
-  revalidatePath("/dashboard/club/interessement");
+  revalidateDashboard("/dashboard/club/interessement");
   return {
     success: `Intéressement créé — ${perPlayer} FCFA/joueur (${count} joueurs).`,
   };
@@ -421,7 +421,7 @@ export async function submitWelfareRequest(
   });
 
   if (error) return { error: "Demande impossible." };
-  revalidatePath("/dashboard/club/aides");
+  revalidateDashboard("/dashboard/club/aides");
   return { success: "Demande envoyée au bureau (confidentiel)." };
 }
 
@@ -441,7 +441,7 @@ export async function reviewWelfareRequest(
     .eq("id", id);
 
   if (error) return { error: "Mise à jour impossible." };
-  revalidatePath("/dashboard/club/aides");
+  revalidateDashboard("/dashboard/club/aides");
   return { success: "Demande mise à jour." };
 }
 
@@ -463,7 +463,7 @@ export async function addLogisticsTask(
   });
 
   if (error) return { error: "Tâche impossible à créer." };
-  revalidatePath("/dashboard/club/logistique");
+  revalidateDashboard("/dashboard/club/logistique");
   return { success: "Tâche logistique ajoutée." };
 }
 
@@ -479,7 +479,7 @@ export async function updateLogisticsStatus(
     .eq("id", text(formData.get("id")));
 
   if (error) return { error: "Mise à jour impossible." };
-  revalidatePath("/dashboard/club/logistique");
+  revalidateDashboard("/dashboard/club/logistique");
   return { success: "Tâche mise à jour." };
 }
 
@@ -500,7 +500,7 @@ export async function submitTransportRequest(
   });
 
   if (error) return { error: "Demande transport impossible." };
-  revalidatePath("/dashboard/club/transport");
+  revalidateDashboard("/dashboard/club/transport");
   return { success: "Demande de transport envoyée." };
 }
 
@@ -516,7 +516,7 @@ export async function updateTransportStatus(
     .eq("id", text(formData.get("request_id")));
 
   if (error) return { error: "Mise à jour impossible." };
-  revalidatePath("/dashboard/club/transport");
+  revalidateDashboard("/dashboard/club/transport");
   return { success: "Statut transport mis à jour." };
 }
 

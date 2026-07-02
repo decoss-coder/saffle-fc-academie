@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { reviewPlayerDocument } from "@/app/dashboard/documents/actions";
 import type { DocumentActionState } from "@/app/dashboard/documents/actions";
 
@@ -21,6 +22,7 @@ export function DocumentReviewActions({
     reviewPlayerDocument,
     initialState,
   );
+  useActionRefresh(state, pending);
 
   if (currentStatus !== "pending") {
     return null;

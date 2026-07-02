@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { PLAYER_CATEGORIES, PLAYER_GROUPS } from "@/lib/players/constants";
 import { COUNTRIES, DEFAULT_COUNTRY } from "@/lib/players/countries";
 import type { PlayerFormState } from "@/app/dashboard/joueurs/actions";
@@ -55,6 +56,7 @@ export function PlayerForm({
   cancelHref = "/dashboard/joueurs",
 }: PlayerFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
   const isEdit = Boolean(player?.id);
   const teamDefault = player?.team ?? defaultTeamGroup ?? "";
   const categoryDefault =

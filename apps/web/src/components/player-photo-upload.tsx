@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { createClient } from "@/lib/supabase/client";
 import { registerPlayerPhoto } from "@/app/dashboard/joueurs/photo-actions";
 import {
@@ -33,6 +34,7 @@ export function PlayerPhotoUpload({
     registerPlayerPhoto,
     initialState,
   );
+  useActionRefresh(state, pending);
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(

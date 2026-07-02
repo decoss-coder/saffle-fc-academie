@@ -2,6 +2,7 @@
 
 import { useActionState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import {
   deleteConvocation,
   updateConvocation,
@@ -38,6 +39,7 @@ export function ConvocationAdminPanel({ convocation }: ConvocationAdminPanelProp
     updateConvocation,
     {} as ConvocationFormState,
   );
+  useActionRefresh(state, pending);
   const [deletePending, startDelete] = useTransition();
 
   return (

@@ -2,11 +2,13 @@
 
 import { useActionState } from "react";
 import { importMembers, type PhoneRegistryState } from "./actions";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 
 const initial: PhoneRegistryState = {};
 
 export function ImportMembersButton() {
   const [state, action, pending] = useActionState(importMembers, initial);
+  useActionRefresh(state, pending);
 
   return (
     <div className="flex flex-wrap items-center gap-3">

@@ -24,7 +24,7 @@ export function CancelPaymentForm({ paymentId }: { paymentId: string }) {
       >
         Annuler
       </button>
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
     </form>
   );
 }

@@ -74,7 +74,7 @@ export function PaymentForm({
         >
           Encaisser
         </button>
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
       </form>
     );
   }
@@ -132,7 +132,7 @@ export function PaymentForm({
           Lier au budget actif
         </label>
       )}
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
       <button
         type="submit"
         disabled={pending}

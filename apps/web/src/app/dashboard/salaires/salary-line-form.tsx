@@ -27,7 +27,7 @@ export function SalaryLineForm({
       <input name="period_month" type="month" required className={inputClass} />
       <input name="amount" type="number" min={1} required placeholder="Montant FCFA" className={inputClass} />
       <input name="label" placeholder="Libellé (optionnel)" className={inputClass} />
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
       <button
         type="submit"
         disabled={pending}
@@ -54,7 +54,7 @@ export function MarkPaidForm({ lineId }: { lineId: string }) {
       <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-3 py-1 text-xs text-white">
         Marquer payé
       </button>
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
     </form>
   );
 }

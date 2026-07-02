@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { createClient } from "@/lib/supabase/client";
 import { registerPlayerDocument } from "@/app/dashboard/documents/actions";
 import {
@@ -32,6 +33,7 @@ export function DocumentUploadForm({
     registerPlayerDocument,
     initialState,
   );
+  useActionRefresh(state, pending);
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);

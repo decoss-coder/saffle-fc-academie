@@ -24,7 +24,7 @@ export function BulkDueForm() {
         <input name="amount_due" type="number" min={100} required placeholder="Montant FCFA" className={inputClass} />
         <input name="due_date" type="date" className={inputClass} />
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white disabled:opacity-60">
             Créer pour tous les membres
           </button>
@@ -54,7 +54,7 @@ export function SingleDueForm({
         <input name="label" required placeholder="Libellé" className={inputClass} />
         <input name="amount_due" type="number" min={100} required placeholder="Montant FCFA" className={inputClass} />
         <input name="due_date" type="date" className={inputClass} />
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white disabled:opacity-60">
           Créer
         </button>
@@ -88,7 +88,7 @@ export function CommitteePaymentForm({
       <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-3 py-1 text-xs text-white disabled:opacity-60">
         Encaisser
       </button>
-      <ClubFormMessages error={state.error} success={state.success} />
+      <ClubFormMessages error={state.error} success={state.success} pending={pending} />
     </form>
   );
 }

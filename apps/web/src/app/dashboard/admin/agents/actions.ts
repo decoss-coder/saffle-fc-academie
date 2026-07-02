@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -34,10 +34,10 @@ export async function importMembers(
     players_skipped?: number;
   };
 
-  revalidatePath("/dashboard/admin/agents");
-  revalidatePath("/dashboard/admin/telephones");
-  revalidatePath("/dashboard/comite");
-  revalidatePath("/dashboard/joueurs");
+  revalidateDashboard("/dashboard/admin/agents");
+  revalidateDashboard("/dashboard/admin/telephones");
+  revalidateDashboard("/dashboard/comite");
+  revalidateDashboard("/dashboard/joueurs");
 
   return {
     success: `Import terminé : ${result.staff_upserted ?? 0} membre(s) bureau, ${result.players_created ?? 0} joueur(s) créé(s), ${result.players_skipped ?? 0} déjà présent(s).`,
@@ -108,11 +108,11 @@ export async function resetMemberActivation(
     return { error: "Compte supprimé mais registre non mis à jour." };
   }
 
-  revalidatePath("/dashboard/admin/agents");
-  revalidatePath("/dashboard/admin/telephones");
-  revalidatePath("/dashboard/comite");
-  revalidatePath(`/dashboard/admin/agents/${entry.id}`);
-  revalidatePath(`/dashboard/admin/agents/${phoneToPathSegment(phoneNormalized)}`);
+  revalidateDashboard("/dashboard/admin/agents");
+  revalidateDashboard("/dashboard/admin/telephones");
+  revalidateDashboard("/dashboard/comite");
+  revalidateDashboard(`/dashboard/admin/agents/${entry.id}`);
+  revalidateDashboard(`/dashboard/admin/agents/${phoneToPathSegment(phoneNormalized)}`);
 
   const name = entry.full_name ?? "Membre";
   return {
@@ -157,9 +157,9 @@ export async function registerStaffPhone(
     return { error: "Impossible d'enregistrer ce numéro." };
   }
 
-  revalidatePath("/dashboard/admin/agents");
-  revalidatePath("/dashboard/admin/telephones");
-  revalidatePath("/dashboard/comite");
+  revalidateDashboard("/dashboard/admin/agents");
+  revalidateDashboard("/dashboard/admin/telephones");
+  revalidateDashboard("/dashboard/comite");
   return { success: `Numéro enregistré pour ${fullName}.` };
 }
 
@@ -200,13 +200,13 @@ export async function updateMember(
   }
 
   const revalidateStaff = () => {
-    revalidatePath("/dashboard/admin/agents");
-    revalidatePath("/dashboard/admin/telephones");
-    revalidatePath("/dashboard/comite");
-    revalidatePath(`/dashboard/admin/agents/${existing.id}`);
-    revalidatePath(`/dashboard/admin/agents/${phoneToPathSegment(oldPhone)}`);
+    revalidateDashboard("/dashboard/admin/agents");
+    revalidateDashboard("/dashboard/admin/telephones");
+    revalidateDashboard("/dashboard/comite");
+    revalidateDashboard(`/dashboard/admin/agents/${existing.id}`);
+    revalidateDashboard(`/dashboard/admin/agents/${phoneToPathSegment(oldPhone)}`);
     if (newPhone !== oldPhone) {
-      revalidatePath(`/dashboard/admin/agents/${phoneToPathSegment(newPhone)}`);
+      revalidateDashboard(`/dashboard/admin/agents/${phoneToPathSegment(newPhone)}`);
     }
   };
 
@@ -346,8 +346,8 @@ export async function deleteMember(
     return { error: "Suppression impossible." };
   }
 
-  revalidatePath("/dashboard/admin/agents");
-  revalidatePath("/dashboard/admin/telephones");
-  revalidatePath("/dashboard/comite");
+  revalidateDashboard("/dashboard/admin/agents");
+  revalidateDashboard("/dashboard/admin/telephones");
+  revalidateDashboard("/dashboard/comite");
   return { success: `${entry.full_name ?? "Membre"} supprimé du registre.` };
 }

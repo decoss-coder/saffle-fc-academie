@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -15,18 +15,18 @@ export type ParentFormState = {
 };
 
 function revalidateParentPaths(oldPhone: string, newPhone?: string) {
-  revalidatePath("/dashboard/parents");
-  revalidatePath("/dashboard");
+  const paths = ["/dashboard/parents"];
   const oldKey = buildParentKey(oldPhone);
   if (oldKey) {
-    revalidatePath(`/dashboard/parents/${oldKey}`);
+    paths.push(`/dashboard/parents/${oldKey}`);
   }
   if (newPhone && newPhone !== oldPhone) {
     const newKey = buildParentKey(newPhone);
     if (newKey) {
-      revalidatePath(`/dashboard/parents/${newKey}`);
+      paths.push(`/dashboard/parents/${newKey}`);
     }
   }
+  revalidateDashboard(...paths);
 }
 
 async function syncLinkedPlayers(

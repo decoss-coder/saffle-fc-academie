@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser, canManagePlayers, canUploadDocuments } from "@/lib/auth";
 import {
@@ -94,9 +94,9 @@ export async function registerPlayerDocument(
     return { error: "Impossible d'enregistrer le document." };
   }
 
-  revalidatePath("/dashboard/mes-documents");
-  revalidatePath("/dashboard/documents");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/mes-documents");
+  revalidateDashboard("/dashboard/documents");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
   return { success: "Document déposé. Il sera examiné par le staff." };
 }
 
@@ -138,9 +138,9 @@ export async function reviewPlayerDocument(
     return { error: "Impossible de mettre à jour le document." };
   }
 
-  revalidatePath("/dashboard/mes-documents");
-  revalidatePath("/dashboard/documents");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/mes-documents");
+  revalidateDashboard("/dashboard/documents");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
   return { success: status === "approved" ? "Document approuvé." : "Document rejeté." };
 }
 

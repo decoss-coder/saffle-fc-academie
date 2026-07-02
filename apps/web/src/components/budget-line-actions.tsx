@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import {
   deleteBudgetLine,
   updateBudgetLine,
@@ -34,6 +35,8 @@ export function BudgetLineActions({
     {} as BudgetFormState,
   );
   const [, startTransition] = useTransition();
+  useActionRefresh(updateState, updatePending);
+  useActionRefresh(deleteState, deletePending);
 
   if (!editable) {
     return <span className="text-slate-400">—</span>;

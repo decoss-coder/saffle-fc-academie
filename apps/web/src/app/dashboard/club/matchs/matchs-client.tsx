@@ -35,7 +35,7 @@ export function MatchForm() {
           <input type="checkbox" name="is_victory" defaultChecked /> Victoire (distribuer primes)
         </label>
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Enregistrer
           </button>

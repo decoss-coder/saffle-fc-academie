@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/auth";
@@ -213,7 +213,7 @@ export async function createPlayer(
     parentWarning = parentPhoneWarning(parentAccess);
   }
 
-  revalidatePath("/dashboard/joueurs");
+  revalidateDashboard("/dashboard/joueurs");
   if (parentWarning) {
     redirect(
       `/dashboard/joueurs/${playerId}?parent_warning=${encodeURIComponent(parentWarning)}`,
@@ -253,9 +253,9 @@ export async function updatePlayer(
     await ensureParentPhoneAccess(supabase, playerId);
   }
 
-  revalidatePath("/dashboard/joueurs");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
-  revalidatePath(`/dashboard/joueurs/${playerId}/modifier`);
+  revalidateDashboard("/dashboard/joueurs");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard(`/dashboard/joueurs/${playerId}/modifier`);
   redirect(`/dashboard/joueurs/${playerId}`);
 }
 
@@ -271,7 +271,7 @@ export async function archivePlayer(formData: FormData): Promise<void> {
     .update({ is_archived: true })
     .eq("id", playerId);
 
-  revalidatePath("/dashboard/joueurs");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/joueurs");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
   redirect("/dashboard/joueurs");
 }

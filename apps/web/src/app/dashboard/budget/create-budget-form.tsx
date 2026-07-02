@@ -63,7 +63,7 @@ export function CreateBudgetForm({
           placeholder="Notes (optionnel)"
           className={inputClass}
         />
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button
           type="submit"
           disabled={pending}

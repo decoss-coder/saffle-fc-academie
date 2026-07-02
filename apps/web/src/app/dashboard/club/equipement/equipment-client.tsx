@@ -49,7 +49,7 @@ export function PlayerEquipmentForm({ players }: { players: PlayerOption[] }) {
         <label className="flex items-center gap-2 text-sm text-green-800">
           <input type="checkbox" name="shoe_loaned" /> Chaussures prêtées
         </label>
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button
           type="submit"
           disabled={pending}
@@ -85,7 +85,7 @@ export function InventoryForm() {
           ))}
         </select>
         <input type="hidden" name="item_type" value="shoes" />
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button
           type="submit"
           disabled={pending}
@@ -130,7 +130,7 @@ export function LoanEquipmentForm({
           ))}
         </select>
         <input name="due_at" type="date" className={inputClass} />
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button
           type="submit"
           disabled={pending}

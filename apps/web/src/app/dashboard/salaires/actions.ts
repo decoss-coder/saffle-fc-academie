@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { requireSalaryManager, requireSalaryViewer } from "@/lib/permissions";
 
@@ -53,7 +53,7 @@ export async function createSalaryLine(
   });
 
   if (error) return { error: "Impossible de créer la ligne." };
-  revalidatePath("/dashboard/salaires");
+  revalidateDashboard("/dashboard/salaires");
   return { success: "Ligne salaire créée." };
 }
 
@@ -83,7 +83,7 @@ export async function markSalaryPaid(
     .eq("status", "pending");
 
   if (error) return { error: "Paiement impossible." };
-  revalidatePath("/dashboard/salaires");
+  revalidateDashboard("/dashboard/salaires");
   return { success: "Indemnité marquée comme payée." };
 }
 
@@ -103,7 +103,7 @@ export async function cancelSalaryLine(
     .eq("id", id);
 
   if (error) return { error: "Annulation impossible." };
-  revalidatePath("/dashboard/salaires");
+  revalidateDashboard("/dashboard/salaires");
   return { success: "Ligne annulée." };
 }
 

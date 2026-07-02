@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser, canUploadDocuments, canManagePlayers } from "@/lib/auth";
 import { PLAYER_PHOTOS_BUCKET } from "@/lib/players/photos";
@@ -40,11 +40,11 @@ export async function registerPlayerPhoto(
     return { error: "Impossible d'enregistrer la photo de profil." };
   }
 
-  revalidatePath("/dashboard/mes-documents");
-  revalidatePath(`/dashboard/joueurs/${playerId}`);
-  revalidatePath("/dashboard/joueurs");
-  revalidatePath("/dashboard/parent");
-  revalidatePath(`/dashboard/joueurs/${playerId}/modifier`);
+  revalidateDashboard("/dashboard/mes-documents");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}`);
+  revalidateDashboard("/dashboard/joueurs");
+  revalidateDashboard("/dashboard/parent");
+  revalidateDashboard(`/dashboard/joueurs/${playerId}/modifier`);
   return { success: "Photo de profil enregistrée." };
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { PLAYER_GROUPS } from "@/lib/players/constants";
 import type { PaymentFormState } from "@/app/dashboard/paiements/actions";
 import {
@@ -28,6 +29,7 @@ export function CreateGroupDueForm({
   action,
 }: CreateGroupDueFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
   const [groupError, setGroupError] = useState<string | undefined>();
   const [labelError, setLabelError] = useState<string | undefined>();
   const [amountError, setAmountError] = useState<string | undefined>();

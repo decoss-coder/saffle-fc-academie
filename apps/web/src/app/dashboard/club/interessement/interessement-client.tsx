@@ -22,7 +22,7 @@ export function ProfitSharingForm() {
         </select>
         <input name="label" required placeholder="Ex. Cagnotte tournoi Pâques" className={inputClass} />
         <input name="total_amount" type="number" min={100} required placeholder="Montant total FCFA" className={inputClass} />
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
           Calculer répartition
         </button>

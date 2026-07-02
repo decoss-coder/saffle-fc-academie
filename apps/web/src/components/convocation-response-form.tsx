@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import type { ConvocationFormState } from "@/app/dashboard/convocations/actions";
 import { CONVOCATION_RESPONSES } from "@/lib/convocations/constants";
 
@@ -19,6 +20,7 @@ export function ConvocationResponseForm({
   action,
 }: ConvocationResponseFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
 
   return (
     <form action={formAction} className="mt-4 space-y-3 rounded-xl border border-green-100 bg-green-50/50 p-4">

@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import {
   deleteTrainingSchedule,
   updateTrainingSchedule,
@@ -31,6 +33,8 @@ export function ScheduleTableRow({ schedule }: ScheduleTableRowProps) {
     updateTrainingSchedule,
     {} as ClubFormState,
   );
+  const router = useRouter();
+  useActionRefresh(state, formPending);
 
   if (editing) {
     return (
@@ -123,6 +127,7 @@ export function ScheduleTableRow({ schedule }: ScheduleTableRowProps) {
               startTransition(async () => {
                 const result = await deleteTrainingSchedule(schedule.id);
                 setMessage(result.success ?? result.error ?? null);
+                if (result.success) router.refresh();
               });
             }}
             className="text-xs font-medium text-red-700 underline disabled:opacity-60"

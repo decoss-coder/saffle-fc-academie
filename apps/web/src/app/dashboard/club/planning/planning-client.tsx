@@ -46,7 +46,7 @@ export function PlanningForms({
             <input name="end_time" type="time" required className={inputClass} />
           </div>
           <input name="location" placeholder="Lieu" className={inputClass} />
-          <ClubFormMessages error={scheduleState.error} success={scheduleState.success} />
+          <ClubFormMessages error={scheduleState.error} success={scheduleState.success} pending={schedulePending} />
           <button type="submit" disabled={schedulePending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Ajouter
           </button>
@@ -72,7 +72,7 @@ export function PlanningForms({
             defaultValue={target?.championship_date ?? ""}
             className={inputClass}
           />
-          <ClubFormMessages error={targetState.error} success={targetState.success} />
+          <ClubFormMessages error={targetState.error} success={targetState.success} pending={targetPending} />
           <button type="submit" disabled={targetPending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Enregistrer objectifs
           </button>

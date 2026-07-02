@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireTreasurer, requireUser } from "@/lib/auth";
@@ -66,7 +66,7 @@ export async function createBudget(
     .single();
 
   if (error) return { error: "Impossible de créer le budget." };
-  revalidatePath("/dashboard/budget");
+  revalidateDashboard("/dashboard/budget");
   redirect(`/dashboard/budget/${data.id}`);
 }
 
@@ -128,7 +128,7 @@ export async function addBudgetLine(
     })
     .eq("id", budgetId);
 
-  revalidatePath(`/dashboard/budget/${budgetId}`);
+  revalidateDashboard(`/dashboard/budget/${budgetId}`);
   return { success: "Ligne ajoutée." };
 }
 
@@ -168,7 +168,7 @@ export async function submitBudget(
     .eq("id", budgetId);
 
   if (error) return { error: "Soumission impossible." };
-  revalidatePath(`/dashboard/budget/${budgetId}`);
+  revalidateDashboard(`/dashboard/budget/${budgetId}`);
   return {
     success:
       "Budget soumis. Validation requise : SG + Président + TG avant septembre.",
@@ -226,7 +226,7 @@ export async function signBudget(
       .eq("id", budgetId);
   }
 
-  revalidatePath(`/dashboard/budget/${budgetId}`);
+  revalidateDashboard(`/dashboard/budget/${budgetId}`);
   return { success: "Signature enregistrée." };
 }
 
@@ -254,7 +254,7 @@ export async function activateBudgetForm(formData: FormData) {
     })
     .eq("id", budgetId);
 
-  revalidatePath(`/dashboard/budget/${budgetId}`);
+  revalidateDashboard(`/dashboard/budget/${budgetId}`);
 }
 
 export async function addBudgetReceipt(
@@ -298,7 +298,7 @@ export async function addBudgetReceipt(
   });
 
   if (error) return { error: "Recette impossible à enregistrer." };
-  revalidatePath(`/dashboard/budget/${budgetId}`);
+  revalidateDashboard(`/dashboard/budget/${budgetId}`);
   return { success: "Recette enregistrée (saisie manuelle)." };
 }
 
@@ -361,7 +361,7 @@ export async function addBudgetExpense(
 
   if (error) return { error: "Dépense impossible à enregistrer." };
 
-  revalidatePath(`/dashboard/budget/${budgetId}`);
+  revalidateDashboard(`/dashboard/budget/${budgetId}`);
   if (isOverBudget) {
     return {
       success:
@@ -425,7 +425,7 @@ export async function signOverBudgetExpense(
     .update({ status: newStatus })
     .eq("id", expenseId);
 
-  revalidatePath(`/dashboard/budget/${expense.budget_id}`);
+  revalidateDashboard(`/dashboard/budget/${expense.budget_id}`);
   return { success: `Décision enregistrée (${decision}).` };
 }
 
@@ -491,7 +491,7 @@ export async function updateBudgetLine(
   if (error) return { error: "Modification impossible." };
 
   await recalculateBudgetTotals(supabase, line.budget_id);
-  revalidatePath(`/dashboard/budget/${line.budget_id}`);
+  revalidateDashboard(`/dashboard/budget/${line.budget_id}`);
   return { success: "Ligne mise à jour." };
 }
 
@@ -523,7 +523,7 @@ export async function deleteBudgetLine(
   if (error) return { error: "Suppression impossible." };
 
   await recalculateBudgetTotals(supabase, line.budget_id);
-  revalidatePath(`/dashboard/budget/${line.budget_id}`);
+  revalidateDashboard(`/dashboard/budget/${line.budget_id}`);
   return { success: "Ligne supprimée." };
 }
 

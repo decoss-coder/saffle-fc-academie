@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 
 type DueFormState = { error?: string; success?: string };
 
@@ -45,6 +46,8 @@ export function DueManageActions({
     cancelAction,
     {},
   );
+  useActionRefresh(updateState, updatePending);
+  useActionRefresh(cancelState, cancelPending);
 
   if (!canManage || status === "cancelled" || status === "paid") {
     return null;

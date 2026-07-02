@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
@@ -13,14 +13,14 @@ import { notifyPlayerStakeholders, notifyUser } from "@/lib/notifications/action
 export type PaymentFormState = { error?: string; success?: string };
 
 function revalidatePaymentPaths(playerId?: string) {
-  revalidatePath("/dashboard/paiements");
-  revalidatePath("/dashboard/paiements/historique");
-  revalidatePath("/dashboard/parent/paiements");
-  revalidatePath("/dashboard/player/paiements");
+  revalidateDashboard("/dashboard/paiements");
+  revalidateDashboard("/dashboard/paiements/historique");
+  revalidateDashboard("/dashboard/parent/paiements");
+  revalidateDashboard("/dashboard/player/paiements");
   if (playerId) {
-    revalidatePath(`/dashboard/joueurs/${playerId}/cotisations`);
+    revalidateDashboard(`/dashboard/joueurs/${playerId}/cotisations`);
   }
-  revalidatePath("/dashboard/joueurs");
+  revalidateDashboard("/dashboard/joueurs");
 }
 
 export async function createGroupDue(

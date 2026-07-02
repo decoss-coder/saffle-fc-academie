@@ -40,7 +40,7 @@ export function DisciplineForm({
             <option key={v} value={v}>{l}</option>
           ))}
         </select>
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
           Enregistrer
         </button>

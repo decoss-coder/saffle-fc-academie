@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { updateConvocationAttendance } from "@/app/dashboard/convocations/actions";
 import { RESPONSE_STATUS_LABELS } from "@/lib/convocations/constants";
 import { PERFORMANCE_LEVELS } from "@/lib/notifications/constants";
@@ -38,6 +39,7 @@ export function ConvocationAttendanceForm({
     updateConvocationAttendance,
     initialState,
   );
+  useActionRefresh(state, pending);
 
   if (!isTraining) {
     return null;

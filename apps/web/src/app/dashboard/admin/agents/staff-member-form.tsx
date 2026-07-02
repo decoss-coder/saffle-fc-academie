@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import type { PhoneRegistryState } from "./actions";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { STAFF_ROLES } from "@/lib/roles";
 import { formatPhoneDisplay } from "@/lib/phone";
 import {
@@ -38,22 +38,11 @@ export function StaffMemberForm({
   defaultValues,
   from,
 }: StaffMemberFormProps) {
-  const router = useRouter();
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
   const [nameError, setNameError] = useState<string | undefined>();
   const [phoneError, setPhoneError] = useState<string | undefined>();
   const [roleError, setRoleError] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (state.redirectTo) {
-      router.push(state.redirectTo);
-      router.refresh();
-      return;
-    }
-    if (state.success) {
-      router.refresh();
-    }
-  }, [state.redirectTo, state.success, router]);
 
   const phoneDefault =
     mode === "edit" && defaultValues?.phone_normalized

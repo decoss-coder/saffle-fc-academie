@@ -30,7 +30,7 @@ export function MedicalForm({
         <input name="medical_cert_expires_at" type="date" className={inputClass} />
         <input name="team_doctor_contact" placeholder="Médecin du club" className={inputClass} />
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Enregistrer
           </button>

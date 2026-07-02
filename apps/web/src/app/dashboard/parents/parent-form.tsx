@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import type { ParentFormState } from "./actions";
+import { useActionRefresh } from "@/lib/use-action-refresh";
 import { formatPhoneDisplay } from "@/lib/phone";
 import {
   FieldError,
@@ -28,21 +28,10 @@ type ParentFormProps = {
 };
 
 export function ParentForm({ action, defaultValues }: ParentFormProps) {
-  const router = useRouter();
   const [state, formAction, pending] = useActionState(action, initialState);
+  useActionRefresh(state, pending);
   const [nameError, setNameError] = useState<string | undefined>();
   const [phoneError, setPhoneError] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (state.redirectTo) {
-      router.push(state.redirectTo);
-      router.refresh();
-      return;
-    }
-    if (state.success) {
-      router.refresh();
-    }
-  }, [state.redirectTo, state.success, router]);
 
   return (
     <form

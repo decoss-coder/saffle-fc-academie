@@ -23,7 +23,7 @@ export function LogisticsForm() {
         <input name="scheduled_for" type="date" className={inputClass} />
         <textarea name="notes" rows={2} placeholder="Notes" className={`sm:col-span-2 ${inputClass}`} />
         <div className="sm:col-span-2">
-          <ClubFormMessages error={state.error} success={state.success} />
+          <ClubFormMessages error={state.error} success={state.success} pending={pending} />
           <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
             Créer
           </button>

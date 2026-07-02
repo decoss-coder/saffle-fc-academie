@@ -30,7 +30,7 @@ export function WelfareForm({
           ))}
         </select>
         <textarea name="description" required rows={3} placeholder="Description" className={inputClass} />
-        <ClubFormMessages error={state.error} success={state.success} />
+        <ClubFormMessages error={state.error} success={state.success} pending={pending} />
         <button type="submit" disabled={pending} className="rounded-full bg-green-800 px-5 py-2 text-sm text-white">
           Soumettre
         </button>

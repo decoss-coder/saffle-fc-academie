@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireConvocationStaff, requireUser } from "@/lib/auth";
@@ -55,8 +55,8 @@ export async function createConvocation(
 
   await supabase.from("convocation_entries").insert(entries);
 
-  revalidatePath("/dashboard/convocations");
-  revalidatePath("/dashboard/parent/convocations");
+  revalidateDashboard("/dashboard/convocations");
+  revalidateDashboard("/dashboard/parent/convocations");
   redirect(`/dashboard/convocations/${convocation.id}`);
 }
 
@@ -85,10 +85,10 @@ export async function respondConvocation(
     return { error: "Impossible d'enregistrer votre réponse." };
   }
 
-  revalidatePath("/dashboard/parent/convocations");
-  revalidatePath("/dashboard/parent");
-  revalidatePath("/dashboard/convocations");
-  revalidatePath("/dashboard/joueurs");
+  revalidateDashboard("/dashboard/parent/convocations");
+  revalidateDashboard("/dashboard/parent");
+  revalidateDashboard("/dashboard/convocations");
+  revalidateDashboard("/dashboard/joueurs");
   return { success: "Réponse enregistrée." };
 }
 
@@ -226,9 +226,9 @@ export async function updateConvocationAttendance(
     }
   }
 
-  revalidatePath(`/dashboard/convocations/${convocationId}`);
-  revalidatePath("/dashboard/joueurs");
-  revalidatePath("/dashboard/notifications");
+  revalidateDashboard(`/dashboard/convocations/${convocationId}`);
+  revalidateDashboard("/dashboard/joueurs");
+  revalidateDashboard("/dashboard/notifications");
   return { success: "Présences enregistrées. Notifications envoyées si nécessaire." };
 }
 
@@ -265,8 +265,8 @@ export async function updateConvocation(
 
   if (error) return { error: "Modification impossible." };
 
-  revalidatePath(`/dashboard/convocations/${convocationId}`);
-  revalidatePath("/dashboard/convocations");
+  revalidateDashboard(`/dashboard/convocations/${convocationId}`);
+  revalidateDashboard("/dashboard/convocations");
   return { success: "Convocation mise à jour." };
 }
 
@@ -285,7 +285,7 @@ export async function deleteConvocation(
 
   if (error) return { error: "Suppression impossible." };
 
-  revalidatePath("/dashboard/convocations");
-  revalidatePath("/dashboard/parent/convocations");
+  revalidateDashboard("/dashboard/convocations");
+  revalidateDashboard("/dashboard/parent/convocations");
   return { success: "Convocation supprimée." };
 }
