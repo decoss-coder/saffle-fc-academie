@@ -66,7 +66,25 @@ export async function resendParentActivationHint(
 export async function deactivateParent(
   phoneNormalized: string,
 ): Promise<ParentFormState> {
+  return resetParentActivation(phoneNormalized, {
+    successMessage: "Compte parent désactivé.",
+    missingAccountError: "Aucun compte actif à désactiver.",
+  });
+}
+
+export async function resetParentActivation(
+  phoneNormalized: string,
+  options?: {
+    successMessage?: string;
+    missingAccountError?: string;
+  },
+): Promise<ParentFormState> {
   await requireAdmin();
+
+  if (isProtectedMemberPhone(phoneNormalized)) {
+    return { error: "Le compte administrateur principal ne peut pas être réinitialisé." };
+  }
+
   const supabase = await createClient();
   const admin = createAdminClient();
   if (!admin) {
@@ -75,7 +93,7 @@ export async function deactivateParent(
 
   const { data: entry } = await supabase
     .from("phone_registry")
-    .select("linked_user_id, role")
+    .select("linked_user_id, role, full_name")
     .eq("phone_normalized", phoneNormalized)
     .maybeSingle();
 
@@ -84,7 +102,9 @@ export async function deactivateParent(
   }
 
   if (!entry.linked_user_id) {
-    return { error: "Aucun compte actif à désactiver." };
+    return {
+      error: options?.missingAccountError ?? "Aucun compte actif à réinitialiser.",
+    };
   }
 
   const { error: authError } = await admin.auth.admin.deleteUser(
@@ -92,7 +112,7 @@ export async function deactivateParent(
   );
 
   if (authError) {
-    return { error: "Impossible de supprimer le compte auth." };
+    return { error: "Impossible de réinitialiser le compte." };
   }
 
   const { error } = await supabase
@@ -101,11 +121,17 @@ export async function deactivateParent(
     .eq("phone_normalized", phoneNormalized);
 
   if (error) {
-    return { error: "Compte auth supprimé mais registre non mis à jour." };
+    return { error: "Compte supprimé mais registre non mis à jour." };
   }
 
   revalidateParentPaths(phoneNormalized);
-  return { success: "Compte parent désactivé." };
+
+  const name = entry.full_name ?? "Parent";
+  return {
+    success:
+      options?.successMessage ??
+      `${name} peut choisir un nouveau mot de passe sur /activer.`,
+  };
 }
 
 export async function updateParent(
