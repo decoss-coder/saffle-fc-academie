@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavIconForHref } from "@/components/nav-icons";
@@ -42,6 +42,15 @@ export function MobileBottomNav({
   const pathname = usePathname();
   const [plusOpen, setPlusOpen] = useState(false);
 
+  useEffect(() => {
+    if (!plusOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [plusOpen]);
+
   const activeFromPath = tabs.find(
     (tab) => tab.id !== "plus" && isMobileTabActive(tab, pathname),
   )?.id;
@@ -53,21 +62,25 @@ export function MobileBottomNav({
           <button
             type="button"
             aria-label="Fermer le menu"
-            className="absolute inset-0 bg-slate-950/40"
+            className="absolute inset-0 bg-slate-950/55"
             onClick={() => setPlusOpen(false)}
           />
-          <div className="absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-h-[min(70vh,520px)] overflow-y-auto rounded-t-2xl border border-[#dce4d4] bg-white px-4 pb-4 pt-5 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
-            <div className="mb-4 flex items-center justify-between">
-              <p className="text-lg font-semibold text-slate-950">Plus</p>
-              <button
-                type="button"
-                onClick={() => setPlusOpen(false)}
-                className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
-              >
-                Fermer
-              </button>
+          <div className="absolute inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] flex max-h-[min(82vh,640px)] flex-col rounded-t-2xl border border-[#dce4d4] bg-white">
+            <div className="shrink-0 border-b border-[#e3eadf] px-4 pb-3 pt-3">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" />
+              <div className="flex items-center justify-between">
+                <p className="text-lg font-semibold text-slate-950">Plus</p>
+                <button
+                  type="button"
+                  onClick={() => setPlusOpen(false)}
+                  className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  Fermer
+                </button>
+              </div>
             </div>
-            <div className="space-y-2">
+            <div className="flex-1 overflow-y-auto px-4 pb-4 pt-3">
+              <div className="space-y-2">
               {plusItems.map((item) => (
                 <Link
                   key={item.href}
@@ -95,6 +108,7 @@ export function MobileBottomNav({
                   Déconnexion
                 </button>
               </form>
+              </div>
             </div>
           </div>
         </div>

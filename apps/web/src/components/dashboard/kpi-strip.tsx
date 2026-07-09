@@ -9,7 +9,7 @@ export function KpiStrip({ items }: KpiStripProps) {
 
   return (
     <section
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5"
       aria-label="Indicateurs clés"
     >
       {items.map((item) => (

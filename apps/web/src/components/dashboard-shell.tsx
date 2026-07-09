@@ -18,6 +18,12 @@ import {
   NAV_GROUP_ORDER,
 } from "@/lib/dashboard/nav";
 
+function mobilePageTitle(title: string): string {
+  if (!title.startsWith("Bonjour ")) return title;
+  const firstName = title.slice("Bonjour ".length).trim().split(/\s+/)[0];
+  return firstName ? `Bonjour ${firstName}` : title;
+}
+
 type DashboardShellProps = {
   title: string;
   subtitle?: string;
@@ -135,12 +141,13 @@ export async function DashboardShell({
             </div>
           </header>
 
-          <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
+          <main className="flex-1 px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-7">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h1 className="text-2xl font-semibold tracking-tight text-slate-950 lg:text-4xl">
-                    {title}
+                    <span className="lg:hidden">{mobilePageTitle(title)}</span>
+                    <span className="hidden lg:inline">{title}</span>
                   </h1>
                   {breadcrumbs && breadcrumbs.length > 0 ? (
                     <div className="hidden lg:block">
