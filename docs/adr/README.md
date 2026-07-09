@@ -30,6 +30,7 @@ Chaque ADR suit la structure :
 | [0013](./0013-acces-comite-sidebar-admin-restreint.md) | Accès comité au périmètre admin avec restrictions par poste | Accepté |
 | [0014](./0014-identifiants-stables-telephone-reinitialisation.md) | Identifiants stables staff, normalisation téléphone et réinitialisation d'activation | Accepté |
 | [0015](./0015-lecture-comite-rls-rafraichissement-cache.md) | Lecture comité en base (RLS) et rafraîchissement cache dashboard | Accepté |
+| [0016](./0016-can-access-player-lecture-comite.md) | `can_access_player()` aligné sur la lecture comité (documents, photos, modules club) | Accepté |
 
 ## Créer un nouvel ADR
 
