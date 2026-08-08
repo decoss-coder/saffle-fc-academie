@@ -10,6 +10,13 @@ type CheckoutResult = {
   launchUrl: string;
 };
 
+// Lien marchand Wave statique du club (Saffle FF Académie CI), utilisé en
+// solution transitoire tant que WAVE_API_KEY (clé Business, sessions
+// dynamiques avec redirection automatique) n'est pas configurée. Ce lien
+// encaisse réellement — seule la redirection success_url/error_url est
+// absente : la confirmation reste manuelle côté staff (déjà le flux existant).
+const WAVE_STATIC_MERCHANT_LINK = "https://pay.wave.com/m/M_ci_zhtwEyug04vc/c/ci/";
+
 export async function createWaveCheckout(
   params: CheckoutParams,
 ): Promise<CheckoutResult> {
@@ -17,10 +24,9 @@ export async function createWaveCheckout(
   const amount = String(Math.round(params.amount));
 
   if (!apiKey) {
-    const mockId = `mock-${params.clientReference}`;
     return {
-      sessionId: mockId,
-      launchUrl: `https://pay.wave.com/c/${mockId}`,
+      sessionId: `manual-${params.clientReference}`,
+      launchUrl: `${WAVE_STATIC_MERCHANT_LINK}?amount=${amount}`,
     };
   }
 
