@@ -34,6 +34,7 @@ Chaque ADR suit la structure :
 | [0017](./0017-app-mobile-expo-fondations.md) | App mobile Expo — fondations, auth téléphone, navigation miroir du web, dashboard KPI, écrans Joueurs/Paiements | Accepté |
 | [0018](./0018-durcissement-securite-supabase.md) | Durcissement sécurité Supabase — `search_path` fixé, policy manquante sur l'audit des paiements | Accepté |
 | [0019](./0019-reinitialisation-manuelle-mot-de-passe-super-admin.md) | Réinitialisation manuelle du mot de passe super-admin (contournement SQL) | Accepté (mesure ponctuelle) |
+| [0020](./0020-ecrans-mobile-complets-pont-wave.md) | Écrans mobile complets pour tous les rôles + pont de paiement Wave | Accepté |
 
 ## Créer un nouvel ADR
 
