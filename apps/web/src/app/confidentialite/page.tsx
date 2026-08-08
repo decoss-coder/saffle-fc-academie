@@ -108,7 +108,46 @@ export default function PrivacyPolicyPage() {
         </p>
       </Section>
 
-      <Section title="8. Contact">
+      <section id="suppression-compte" className="mt-8 scroll-mt-8 rounded-lg border border-green-200 bg-green-50/50 p-4">
+        <h2 className="text-lg font-semibold text-green-950">
+          8. Suppression de compte et de données — {CLUB.name}
+        </h2>
+        <div className="mt-2 space-y-3 text-sm leading-6 text-[#3f4b43]">
+          <p>
+            Pour demander la suppression de votre compte {CLUB.name} (site web ou application
+            mobile) et des données associées, ou la suppression d&apos;une partie de vos données
+            sans supprimer votre compte, contactez l&apos;administration du club :
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              Par téléphone :{" "}
+              <a href={CLUB.phoneHref} className="text-green-800 underline">
+                {CLUB.phone}
+              </a>
+            </li>
+            <li>Ou directement auprès d&apos;un membre du comité directeur / administrateur du club</li>
+          </ul>
+          <p>
+            Précisez le numéro de téléphone associé à votre compte et l&apos;action demandée
+            (suppression totale du compte, ou suppression d&apos;une catégorie de données
+            précise). Votre demande est traitée sous 30 jours.
+          </p>
+          <p>
+            <strong>Données supprimées :</strong> identité (nom, date de naissance, photo),
+            documents administratifs et médicaux, historique des convocations et notifications,
+            identifiants de connexion.
+          </p>
+          <p>
+            <strong>Données conservées :</strong> l&apos;historique des paiements et cotisations
+            peut être conservé au-delà de la suppression du compte, à des fins de comptabilité et
+            d&apos;obligations légales du club, pendant la durée requise par la réglementation
+            applicable en Côte d&apos;Ivoire. Ces données ne restent pas associées à un compte
+            actif consultable et ne sont utilisées à aucune autre fin.
+          </p>
+        </div>
+      </section>
+
+      <Section title="9. Contact">
         <p>
           Pour toute question relative à cette politique de confidentialité ou à vos données
           personnelles, contactez l&apos;administration de {CLUB.name} directement via
