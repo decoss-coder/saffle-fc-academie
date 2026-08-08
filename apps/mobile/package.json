@@ -9,16 +9,16 @@
     "@saffle/supabase": "*",
     "@supabase/supabase-js": "^2.49.8",
     "expo": "~56.0.12",
-    "expo-constants": "~18.0.9",
+    "expo-constants": "~56.0.23",
     "expo-font": "~56.0.7",
-    "expo-linking": "~8.0.8",
-    "expo-router": "~6.0.11",
+    "expo-linking": "~56.0.16",
+    "expo-router": "~56.2.18",
     "expo-status-bar": "~56.0.4",
     "libphonenumber-js": "^1.11.19",
     "react": "19.2.3",
     "react-native": "0.85.3",
-    "react-native-safe-area-context": "~5.4.0",
-    "react-native-screens": "~4.11.1"
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
