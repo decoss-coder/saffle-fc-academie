@@ -31,6 +31,9 @@ Chaque ADR suit la structure :
 | [0014](./0014-identifiants-stables-telephone-reinitialisation.md) | Identifiants stables staff, normalisation téléphone et réinitialisation d'activation | Accepté |
 | [0015](./0015-lecture-comite-rls-rafraichissement-cache.md) | Lecture comité en base (RLS) et rafraîchissement cache dashboard | Accepté |
 | [0016](./0016-can-access-player-lecture-comite.md) | `can_access_player()` aligné sur la lecture comité (documents, photos, modules club) | Accepté |
+| [0017](./0017-app-mobile-expo-fondations.md) | App mobile Expo — fondations, auth téléphone, navigation miroir du web, dashboard KPI, écrans Joueurs/Paiements | Accepté |
+| [0018](./0018-durcissement-securite-supabase.md) | Durcissement sécurité Supabase — `search_path` fixé, policy manquante sur l'audit des paiements | Accepté |
+| [0019](./0019-reinitialisation-manuelle-mot-de-passe-super-admin.md) | Réinitialisation manuelle du mot de passe super-admin (contournement SQL) | Accepté (mesure ponctuelle) |
 
 ## Créer un nouvel ADR
 
