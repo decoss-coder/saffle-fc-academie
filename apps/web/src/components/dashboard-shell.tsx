@@ -92,6 +92,7 @@ export async function DashboardShell({
                       <Link
                         key={item.href}
                         href={item.href}
+                        prefetch={false}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-emerald-50/80 transition hover:bg-white/10 hover:text-white"
                       >
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-emerald-100 ring-1 ring-white/10">

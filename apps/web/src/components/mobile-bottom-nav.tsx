@@ -85,6 +85,7 @@ export function MobileBottomNav({
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   onClick={() => setPlusOpen(false)}
                   className="flex items-center gap-3 rounded-xl border border-[#e3eadf] px-4 py-3 text-sm font-medium text-slate-800 hover:bg-[#f5f7f2]"
                 >
@@ -150,6 +151,7 @@ export function MobileBottomNav({
               <Link
                 key={tab.id}
                 href={tab.href ?? "/dashboard"}
+                prefetch={false}
                 onClick={() => setPlusOpen(false)}
                 className="flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-1 px-1 py-2"
               >
