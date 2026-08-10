@@ -18,26 +18,35 @@ function isSessionWipe(
     (cookie) => !cookie.value || cookie.options?.maxAge === 0,
   );
 
-  // A pure wipe clears auth cookies without writing replacements.
-  // Token rotation clears old chunks AND writes new ones — allow that.
   return hasClear && !hasWrite;
 }
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
-  let allowSessionWipe = false;
+function copyCookies(
+  from: NextResponse,
+  to: NextResponse,
+) {
+  from.cookies.getAll().forEach((cookie) => {
+    to.cookies.set(cookie);
+  });
+}
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return supabaseResponse;
-  }
-
-  const originalCookies = request.cookies.getAll();
-  const hadAuthCookie = originalCookies.some((cookie) =>
-    isAuthTokenCookie(cookie.name),
+function applyNoStore(response: NextResponse) {
+  response.headers.set(
+    "Cache-Control",
+    "private, no-cache, no-store, must-revalidate, max-age=0",
   );
+  response.headers.set("Expires", "0");
+  response.headers.set("Pragma", "no-cache");
+  return response;
+}
+
+async function getUserFromRequest(
+  request: NextRequest,
+  supabaseUrl: string,
+  supabaseAnonKey: string,
+  allowSessionWipe: boolean,
+) {
+  let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -55,32 +64,59 @@ export async function updateSession(request: NextRequest) {
             }[],
           )
         ) {
-          // Ignore refresh-race SIGNED_OUT wipes so a losing parallel request
-          // cannot delete the browser session that another request just refreshed.
           return;
         }
 
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value),
         );
-        supabaseResponse = NextResponse.next({ request });
+        response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options),
+          response.cookies.set(name, value, options),
         );
       },
     },
   });
 
-  let {
+  const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // One retry covers the narrow window where a sibling request rotated the
-  // refresh token and Supabase's reuse interval can still return the new pair.
+  return { user, response, supabase };
+}
+
+export async function updateSession(request: NextRequest) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return NextResponse.next({ request });
+  }
+
+  const originalCookies = request.cookies.getAll();
+  const hadAuthCookie = originalCookies.some((cookie) =>
+    isAuthTokenCookie(cookie.name),
+  );
+
+  let { user, response } = await getUserFromRequest(
+    request,
+    supabaseUrl,
+    supabaseAnonKey,
+    false,
+  );
+
+  // Retry with a FRESH client — same-instance retry is useless after
+  // _removeSession marks storage keys as removed in memory.
   if (!user && hadAuthCookie) {
-    ({
-      data: { user },
-    } = await supabase.auth.getUser());
+    for (const cookie of originalCookies) {
+      request.cookies.set(cookie.name, cookie.value);
+    }
+    ({ user, response } = await getUserFromRequest(
+      request,
+      supabaseUrl,
+      supabaseAnonKey,
+      false,
+    ));
   }
 
   const pathname = request.nextUrl.pathname;
@@ -93,32 +129,35 @@ export async function updateSession(request: NextRequest) {
       for (const cookie of originalCookies) {
         request.cookies.set(cookie.name, cookie.value);
       }
-      // Do not forward any wipe Set-Cookie headers from the failed attempt.
-      return NextResponse.next({ request });
+      return applyNoStore(NextResponse.next({ request }));
     }
 
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
+    return applyNoStore(NextResponse.redirect(url));
   }
 
   if (pathname === "/activer") {
     if (user) {
-      allowSessionWipe = true;
-      await supabase.auth.signOut();
+      const signedOut = await getUserFromRequest(
+        request,
+        supabaseUrl,
+        supabaseAnonKey,
+        true,
+      );
+      await signedOut.supabase.auth.signOut();
+      return applyNoStore(signedOut.response);
     }
-    return supabaseResponse;
+    return applyNoStore(response);
   }
 
   if (user && (pathname === "/login" || pathname === "/signup")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
-    const redirectResponse = NextResponse.redirect(url);
-    supabaseResponse.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie.name, cookie.value);
-    });
+    const redirectResponse = applyNoStore(NextResponse.redirect(url));
+    copyCookies(response, redirectResponse);
     return redirectResponse;
   }
 
-  return supabaseResponse;
+  return applyNoStore(response);
 }

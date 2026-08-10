@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -18,14 +19,23 @@ export type UserProfile = {
 /**
  * Dedupes auth lookups within a single RSC request (page + shell).
  *
- * Middleware is responsible for refreshing the session. Here we avoid turning a
- * lost refresh-token race into redirect("/login"), which Next.js then caches on
- * soft navigations and makes every later click look like a logout.
+ * Session cookies are written by the browser client on login. Middleware
+ * refreshes them. Soft navigations must not emit redirect("/login") when a
+ * cookie session still exists — Next.js caches that redirect and every later
+ * click looks like a logout.
  */
 export const getAuthUser = cache(async () => {
   if (!isSupabaseConfigured()) {
     return null;
   }
+
+  const cookieStore = await cookies();
+  const hadAuthCookie = cookieStore
+    .getAll()
+    .some(
+      (cookie) =>
+        cookie.name.startsWith("sb-") && cookie.name.includes("auth-token"),
+    );
 
   const supabase = await createClient();
   const {
@@ -36,23 +46,29 @@ export const getAuthUser = cache(async () => {
     return user;
   }
 
-  // Fresh client re-reads cookies. A failed getUser() may have wiped in-memory
-  // storage even though the Cookie header (and browser) still hold a session.
+  if (!hadAuthCookie) {
+    return null;
+  }
+
+  // Fresh client re-reads cookies after an in-memory wipe from a failed refresh.
   const retry = await createClient();
   const {
     data: { session },
   } = await retry.auth.getSession();
 
-  if (!session?.user?.id || !session.access_token) {
-    return null;
+  if (session?.user?.id) {
+    return session.user;
   }
 
-  const expiresAtMs = (session.expires_at ?? 0) * 1000;
-  if (expiresAtMs > 0 && expiresAtMs <= Date.now()) {
-    return null;
-  }
-
-  return session.user;
+  // Cookie present but unreadable this request — do not treat as logged out.
+  // Returning a synthetic failure here would redirect("/login") and poison RSC cache.
+  // Let the page render gate fail softly by returning null only when cookie is gone;
+  // with a cookie still present, re-read once more via getUser on a new client.
+  const lastTry = await createClient();
+  const {
+    data: { user: recovered },
+  } = await lastTry.auth.getUser();
+  return recovered;
 });
 
 export const requireUser = cache(async () => {

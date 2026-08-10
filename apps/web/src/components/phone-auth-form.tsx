@@ -1,19 +1,23 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import type { AuthState } from "@/app/auth/actions";
+import { createClient } from "@/lib/supabase/client";
+import { normalizePhone, phoneToAuthEmail } from "@/lib/phone";
+import { activateAccount } from "@/app/auth/actions";
 
 type PhoneAuthFormProps = {
   mode: "login" | "activate";
-  action: (
-    prevState: AuthState,
-    formData: FormData,
-  ) => Promise<AuthState>;
   defaultPhone?: string;
 };
 
-const initialState: AuthState = {};
+type PhoneAuthCheck = {
+  allowed: boolean;
+  already_registered?: boolean;
+  reason?: string;
+  role?: string;
+  display_name?: string;
+};
 
 const inputClass =
   "w-full rounded-lg border border-[#d9dfd7] bg-white px-4 py-3 text-base text-[#06110b] outline-none transition placeholder:text-[#7f8a82] focus:border-[#d8b451] focus:ring-2 focus:ring-[#d8b451]/25";
@@ -100,11 +104,110 @@ function PasswordField({
   );
 }
 
-export function PhoneAuthForm({ mode, action, defaultPhone }: PhoneAuthFormProps) {
-  const [state, formAction, pending] = useActionState(action, initialState);
+async function browserSignIn(phone: string, password: string) {
+  const supabase = createClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: phoneToAuthEmail(phone),
+    password,
+  });
+  return error;
+}
+
+/**
+ * Login/activation must set the Supabase session in the browser.
+ * Server Action sign-in + redirect is unreliable with chunked auth cookies:
+ * the first /dashboard load can succeed while later soft navigations see no
+ * session and redirect("/login").
+ */
+export function PhoneAuthForm({ mode, defaultPhone }: PhoneAuthFormProps) {
+  const [error, setError] = useState<string | undefined>();
+  const [success, setSuccess] = useState<string | undefined>();
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(undefined);
+    setSuccess(undefined);
+    setPending(true);
+
+    try {
+      const formData = new FormData(event.currentTarget);
+      const phone = normalizePhone(String(formData.get("phone") ?? ""));
+      const password = String(formData.get("password") ?? "");
+      const passwordConfirm = String(formData.get("password_confirm") ?? "");
+
+      if (!phone || !password) {
+        setError("Numéro de téléphone et mot de passe requis.");
+        return;
+      }
+
+      if (mode === "activate") {
+        if (password.length < 8) {
+          setError("Le mot de passe doit contenir au moins 8 caractères.");
+          return;
+        }
+        if (password !== passwordConfirm) {
+          setError("Les mots de passe ne correspondent pas.");
+          return;
+        }
+
+        const activation = await activateAccount(phone, password);
+        if (activation.error) {
+          setError(activation.error);
+          return;
+        }
+      } else {
+        const supabase = createClient();
+        const { data, error: checkError } = await supabase.rpc("check_phone_auth", {
+          p_phone: phone,
+        });
+
+        if (checkError || !data) {
+          setError(
+            "Ce numéro n'est pas reconnu. Contactez le club si votre enfant est déjà inscrit.",
+          );
+          return;
+        }
+
+        const check = data as PhoneAuthCheck;
+        if (!check.allowed) {
+          setError(
+            "Ce numéro n'est pas reconnu. Contactez le club si votre enfant est déjà inscrit.",
+          );
+          return;
+        }
+        if (!check.already_registered) {
+          setError(
+            "Compte non activé. Utilisez « Première connexion » pour créer votre accès.",
+          );
+          return;
+        }
+      }
+
+      const signInError = await browserSignIn(phone, password);
+      if (signInError) {
+        if (mode === "activate") {
+          setSuccess(
+            "Compte activé. Vous pouvez maintenant vous connecter avec votre numéro.",
+          );
+          return;
+        }
+        setError("Numéro ou mot de passe incorrect.");
+        return;
+      }
+
+      // Full navigation guarantees the browser sends the cookies just written
+      // by createBrowserClient — soft router transitions are not enough.
+      window.location.assign("/dashboard");
+    } catch {
+      setError("Une erreur est survenue. Réessayez.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label htmlFor="phone" className="mb-1.5 block text-sm font-semibold text-[#1d3c2a]">
           Numéro de téléphone
@@ -138,17 +241,17 @@ export function PhoneAuthForm({ mode, action, defaultPhone }: PhoneAuthFormProps
         />
       ) : null}
 
-      {state.error && (
+      {error ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-          {state.error}
+          {error}
         </p>
-      )}
+      ) : null}
 
-      {state.success && (
+      {success ? (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-          {state.success}
+          {success}
         </p>
-      )}
+      ) : null}
 
       <button
         type="submit"

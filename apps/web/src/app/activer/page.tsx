@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PhoneAuthForm } from "@/components/phone-auth-form";
 import { AuthLayout } from "@/components/auth-layout";
-import { activateAccount } from "@/app/auth/actions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { formatPhoneDisplay, phoneFromPathSegment } from "@/lib/phone";
 
@@ -36,11 +35,7 @@ export default async function ActiverPage({
           </Link>
         </div>
       ) : (
-        <PhoneAuthForm
-          mode="activate"
-          action={activateAccount}
-          defaultPhone={defaultPhone}
-        />
+        <PhoneAuthForm mode="activate" defaultPhone={defaultPhone} />
       )}
     </AuthLayout>
   );

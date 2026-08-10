@@ -19,7 +19,10 @@ type PhoneAuthCheck = {
   display_name?: string;
 };
 
-async function checkPhone(supabase: Awaited<ReturnType<typeof createClient>>, phone: string) {
+async function checkPhone(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  phone: string,
+) {
   const { data, error } = await supabase.rpc("check_phone_auth", {
     p_phone: phone,
   });
@@ -31,52 +34,17 @@ async function checkPhone(supabase: Awaited<ReturnType<typeof createClient>>, ph
   return data as PhoneAuthCheck;
 }
 
-export async function signIn(
-  _prevState: AuthState,
-  formData: FormData,
-): Promise<AuthState> {
-  const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  const password = String(formData.get("password") ?? "");
-
-  if (!phone || !password) {
-    return { error: "Numéro de téléphone et mot de passe requis." };
-  }
-
-  const supabase = await createClient();
-  const check = await checkPhone(supabase, phone);
-
-  if (!check?.allowed) {
-    return {
-      error:
-        "Ce numéro n'est pas reconnu. Contactez le club si votre enfant est déjà inscrit.",
-    };
-  }
-
-  if (!check.already_registered) {
-    return {
-      error:
-        "Compte non activé. Utilisez « Première connexion » pour créer votre accès.",
-    };
-  }
-
-  const email = phoneToAuthEmail(phone);
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    return { error: "Numéro ou mot de passe incorrect." };
-  }
-
-  revalidatePath("/", "layout");
-  redirect("/dashboard");
-}
-
+/**
+ * Creates the Auth user + links phone_registry.
+ * Does NOT set session cookies — the browser client signs in afterwards so
+ * chunked sb-*-auth-token cookies are written via document.cookie and stick
+ * for subsequent navigations.
+ */
 export async function activateAccount(
-  _prevState: AuthState,
-  formData: FormData,
+  phoneRaw: string,
+  password: string,
 ): Promise<AuthState> {
-  const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  const password = String(formData.get("password") ?? "");
-  const passwordConfirm = String(formData.get("password_confirm") ?? "");
+  const phone = normalizePhone(phoneRaw);
 
   if (!phone || !password) {
     return { error: "Numéro de téléphone et mot de passe requis." };
@@ -84,10 +52,6 @@ export async function activateAccount(
 
   if (password.length < 8) {
     return { error: "Le mot de passe doit contenir au moins 8 caractères." };
-  }
-
-  if (password !== passwordConfirm) {
-    return { error: "Les mots de passe ne correspondent pas." };
   }
 
   const supabase = await createClient();
@@ -142,20 +106,7 @@ export async function activateAccount(
     return { error: "Activation échouée. Contactez le club." };
   }
 
-  const { error: signInError } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (signInError) {
-    return {
-      success:
-        "Compte activé. Vous pouvez maintenant vous connecter avec votre numéro.",
-    };
-  }
-
-  revalidatePath("/", "layout");
-  redirect("/dashboard");
+  return { success: "Compte activé." };
 }
 
 export async function signOut() {

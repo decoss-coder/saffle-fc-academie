@@ -1,11 +1,11 @@
 import Image from "next/image";
-import { signOut } from "@/app/auth/actions";
 import { CLUB } from "@/lib/club";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardBreadcrumbs } from "@/components/dashboard-breadcrumbs";
 import { DashboardLink } from "@/components/dashboard-link";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { NavIconForHref } from "@/components/nav-icons";
+import { SignOutButton } from "@/components/sign-out-button";
 import type { BreadcrumbItem } from "@/lib/dashboard-ui";
 import {
   getAuthUser,
@@ -111,14 +111,9 @@ export async function DashboardShell({
               <p className="mt-1 text-xs uppercase tracking-[0.16em] text-emerald-100/60">
                 {userRole}
               </p>
-              <form action={signOut} className="mt-4">
-                <button
-                  type="submit"
-                  className="w-full rounded-xl border border-white/15 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10"
-                >
-                  Déconnexion
-                </button>
-              </form>
+              <div className="mt-4">
+                <SignOutButton className="w-full rounded-xl border border-white/15 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10" />
+              </div>
             </div>
           </div>
         </aside>
@@ -169,7 +164,6 @@ export async function DashboardShell({
             tabs={mobileNav.tabs}
             plusItems={mobileNav.plusItems}
             userName={userName}
-            signOut={signOut}
           />
         </div>
       </div>

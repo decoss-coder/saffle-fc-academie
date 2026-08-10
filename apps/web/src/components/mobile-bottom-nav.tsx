@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavIconForHref } from "@/components/nav-icons";
+import { SignOutButton } from "@/components/sign-out-button";
 import {
   isMobileTabActive,
   type MobileTab,
@@ -15,7 +16,6 @@ type MobileBottomNavProps = {
   tabs: MobileTab[];
   plusItems: PlusNavItem[];
   userName: string;
-  signOut: () => Promise<void>;
 };
 
 function PlusIcon({ className }: { className?: string }) {
@@ -37,7 +37,6 @@ export function MobileBottomNav({
   tabs,
   plusItems,
   userName,
-  signOut,
 }: MobileBottomNavProps) {
   const pathname = usePathname();
   const [plusOpen, setPlusOpen] = useState(false);
@@ -101,14 +100,7 @@ export function MobileBottomNav({
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-900">{userName}</p>
               </div>
-              <form action={signOut}>
-                <button
-                  type="submit"
-                  className="w-full rounded-xl border border-[#e3eadf] bg-white px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-[#f5f7f2]"
-                >
-                  Déconnexion
-                </button>
-              </form>
+              <SignOutButton className="w-full rounded-xl border border-[#e3eadf] bg-white px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-[#f5f7f2]" />
               </div>
             </div>
           </div>

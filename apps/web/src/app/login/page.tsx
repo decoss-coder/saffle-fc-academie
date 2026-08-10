@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PhoneAuthForm } from "@/components/phone-auth-form";
 import { AuthLayout } from "@/components/auth-layout";
-import { signIn } from "@/app/auth/actions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export default async function LoginPage({
@@ -41,7 +40,7 @@ export default async function LoginPage({
               La confirmation du lien a échoué. Réessayez.
             </p>
           )}
-          <PhoneAuthForm mode="login" action={signIn} />
+          <PhoneAuthForm mode="login" />
         </>
       )}
     </AuthLayout>
