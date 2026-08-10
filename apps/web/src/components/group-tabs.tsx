@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 
 export type GroupTabItem = {
   key: string;
@@ -48,7 +48,7 @@ export function GroupTabs({
               }`;
 
         return (
-          <Link
+          <DashboardLink
             key={item.key}
             href={item.href}
             className={`${base} ${isEmpty && !isActive ? "opacity-50" : ""}`}
@@ -63,7 +63,7 @@ export function GroupTabs({
             >
               {item.count}
             </span>
-          </Link>
+          </DashboardLink>
         );
       })}
     </nav>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import { chevronClass, rowCompact } from "@/lib/dashboard-ui";
 
 type ClickableTableRowProps = {
@@ -11,13 +11,13 @@ export function ClickableTableRow({ href, children }: ClickableTableRowProps) {
     <tr className="group hover:bg-green-50">
       {children}
       <td className={`${rowCompact} w-10 text-right`}>
-        <Link
+        <DashboardLink
           href={href}
           className={`${chevronClass} inline-block`}
           aria-label="Ouvrir la fiche"
         >
           ›
-        </Link>
+        </DashboardLink>
       </td>
     </tr>
   );
@@ -32,9 +32,9 @@ export function PlayerCellLink({
 }) {
   return (
     <td className={rowCompact}>
-      <Link href={href} className="block min-w-0">
+      <DashboardLink href={href} className="block min-w-0">
         {children}
-      </Link>
+      </DashboardLink>
     </td>
   );
 }

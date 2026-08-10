@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import type { DashboardAlert } from "@/lib/dashboard/alerts";
 import { ClickableCard } from "@/components/clickable-card";
 import { EmptyState } from "@/components/empty-state";
@@ -25,9 +25,9 @@ export function AlertInbox({ alerts, viewAllHref }: AlertInboxProps) {
           </p>
         </div>
         {viewAllHref && alerts.length > 0 ? (
-          <Link href={viewAllHref} className={navActionClass}>
+          <DashboardLink href={viewAllHref} className={navActionClass}>
             Tout voir
-          </Link>
+          </DashboardLink>
         ) : null}
       </div>
 

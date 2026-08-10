@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -14,9 +15,10 @@ export type UserProfile = {
   isSuperAdmin?: boolean;
 };
 
-export async function requireUser() {
+/** Dedupes auth lookups within a single RSC request (page + shell). */
+export const getAuthUser = cache(async () => {
   if (!isSupabaseConfigured()) {
-    redirect("/login");
+    return null;
   }
 
   const supabase = await createClient();
@@ -24,10 +26,17 @@ export async function requireUser() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  return user;
+});
+
+export const requireUser = cache(async () => {
+  const user = await getAuthUser();
+
   if (!user) {
     redirect("/login");
   }
 
+  const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
     .select("full_name, role, phone")
@@ -45,7 +54,7 @@ export async function requireUser() {
       isSuperAdmin,
     },
   };
-}
+});
 
 function elevated(role: string, isSuperAdmin?: boolean) {
   return isSuperAdmin || role === "admin";

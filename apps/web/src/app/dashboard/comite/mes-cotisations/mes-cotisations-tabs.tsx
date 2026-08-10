@@ -37,7 +37,7 @@ export function MesCotisationsTabs({
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label="Mes cotisations">
-      <Link href={buildHref("en-cours")} className={tabClass("en-cours")}>
+      <Link href={buildHref("en-cours")} className={tabClass("en-cours")} prefetch={false}>
         En cours
         <span
           className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
@@ -49,7 +49,7 @@ export function MesCotisationsTabs({
           {pendingCount}
         </span>
       </Link>
-      <Link href={buildHref("historique")} className={tabClass("historique")}>
+      <Link href={buildHref("historique")} className={tabClass("historique")} prefetch={false}>
         Historique
         <span
           className={`ml-2 rounded-full px-2 py-0.5 text-xs ${

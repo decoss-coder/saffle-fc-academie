@@ -56,18 +56,18 @@ export function ComiteTabs({
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label="Comité directeur">
-      <Link href={buildHref("cotisations")} className={tabClass("cotisations")}>
+      <Link href={buildHref("cotisations")} className={tabClass("cotisations")} prefetch={false}>
         Cotisations
         {pendingWaveCount > 0
           ? countBadge("cotisations", pendingWaveCount)
           : countBadge("cotisations", cotisationsCount)}
       </Link>
-      <Link href={buildHref("membres")} className={tabClass("membres")}>
+      <Link href={buildHref("membres")} className={tabClass("membres")} prefetch={false}>
         Membres
         {countBadge("membres", membresCount)}
       </Link>
       {canManage && (
-        <Link href={buildHref("creer")} className={tabClass("creer")}>
+        <Link href={buildHref("creer")} className={tabClass("creer")} prefetch={false}>
           Créer
         </Link>
       )}

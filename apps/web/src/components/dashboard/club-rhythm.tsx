@@ -21,7 +21,7 @@ export function ClubRhythm({ metrics }: ClubRhythmProps) {
             href={metric.href}
             title={metric.title}
             className="rounded-2xl bg-[#f6f8f3] p-4 text-center ring-1 ring-[#e3eadf] transition hover:bg-[#eef4e9] hover:ring-[#b7c9ab]"
-          >
+           prefetch={false}>
             <p className="text-xs font-medium text-slate-500">{metric.label}</p>
             <p className="mt-3 text-lg font-semibold text-slate-950">
               {metric.value}

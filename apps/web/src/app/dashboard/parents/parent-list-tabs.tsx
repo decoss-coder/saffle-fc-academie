@@ -54,7 +54,7 @@ export function ParentListTabs({
           key={tab.key}
           href={buildHref(tab.key)}
           className={tabClass(tab.key)}
-        >
+         prefetch={false}>
           {tab.label}
           <span
             className={`ml-2 rounded-full px-2 py-0.5 text-xs ${

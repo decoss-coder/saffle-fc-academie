@@ -58,7 +58,7 @@ export function ParentDetailTabs({
           key={tab.key}
           href={buildHref(tab.key)}
           className={tabClass(tab.key)}
-        >
+         prefetch={false}>
           {tab.label}
         </Link>
       ))}

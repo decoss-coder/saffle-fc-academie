@@ -33,11 +33,11 @@ export function PaiementsTabs({
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label="Paiements">
-      <Link href={buildHref("suivi")} className={tabClass("suivi")}>
+      <Link href={buildHref("suivi")} className={tabClass("suivi")} prefetch={false}>
         Cotisations
       </Link>
       {canManage && (
-        <Link href={buildHref("wave")} className={tabClass("wave")}>
+        <Link href={buildHref("wave")} className={tabClass("wave")} prefetch={false}>
           Wave
           {pendingWaveCount > 0 && (
             <span
@@ -53,11 +53,11 @@ export function PaiementsTabs({
         </Link>
       )}
       {canManage && (
-        <Link href={buildHref("creer")} className={tabClass("creer")}>
+        <Link href={buildHref("creer")} className={tabClass("creer")} prefetch={false}>
           Créer
         </Link>
       )}
-      <Link href={buildHref("historique")} className={tabClass("historique")}>
+      <Link href={buildHref("historique")} className={tabClass("historique")} prefetch={false}>
         Historique
       </Link>
     </nav>

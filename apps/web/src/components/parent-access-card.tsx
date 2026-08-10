@@ -80,7 +80,7 @@ export function ParentAccessCard({
           {isStaffHybrid ? (
             <>
               Connectez-vous sur{" "}
-              <Link href="/login" className="font-medium underline">
+              <Link href="/login" className="font-medium underline" prefetch={false}>
                 /login
               </Link>{" "}
               avec ce numéro. Le menu <strong>Parent → Mes enfants</strong>{" "}
@@ -89,7 +89,7 @@ export function ParentAccessCard({
           ) : (
             <>
               Ce parent peut se connecter sur{" "}
-              <Link href="/login" className="font-medium underline">
+              <Link href="/login" className="font-medium underline" prefetch={false}>
                 /login
               </Link>{" "}
               avec le même numéro et son mot de passe.
@@ -102,7 +102,7 @@ export function ParentAccessCard({
             {isStaffHybrid ? (
               <>
                 1. Activez le compte staff sur{" "}
-                <Link href={activationPath} className="font-medium underline">
+                <Link href={activationPath} className="font-medium underline" prefetch={false}>
                   /activer
                 </Link>{" "}
                 avec ce numéro (une seule fois).
@@ -113,7 +113,7 @@ export function ParentAccessCard({
             ) : (
               <>
                 1. Ouvrez{" "}
-                <Link href={activationPath} className="font-medium underline">
+                <Link href={activationPath} className="font-medium underline" prefetch={false}>
                   /activer
                 </Link>{" "}
                 sur un téléphone (ou en navigation privée).
@@ -145,7 +145,7 @@ export function ParentAccessCard({
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-green-300 px-4 py-2 text-sm font-medium text-green-800 hover:bg-white"
-            >
+             prefetch={false}>
               {isStaffHybrid ? "Ouvrir /activer (staff)" : "Ouvrir /activer"}
             </Link>
           </div>

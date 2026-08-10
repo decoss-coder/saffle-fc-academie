@@ -32,11 +32,11 @@ export function SalairesTabs({ activeTab, canManage }: SalairesTabsProps) {
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label="Salaires">
-      <Link href={buildHref("liste")} className={tabClass("liste")}>
+      <Link href={buildHref("liste")} className={tabClass("liste")} prefetch={false}>
         Liste
       </Link>
       {canManage && (
-        <Link href={buildHref("creer")} className={tabClass("creer")}>
+        <Link href={buildHref("creer")} className={tabClass("creer")} prefetch={false}>
           Créer
         </Link>
       )}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import { navActionClass, primaryActionClass } from "@/lib/dashboard-ui";
 
 type QuickActionsBarProps = {
@@ -20,13 +20,13 @@ export function QuickActionsBar({ actions }: QuickActionsBarProps) {
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         {actions.map((action, index) => (
-          <Link
+          <DashboardLink
             key={action.href}
             href={action.href}
             className={index === 0 ? primaryActionClass : navActionClass}
           >
             {action.label}
-          </Link>
+          </DashboardLink>
         ))}
       </div>
     </section>

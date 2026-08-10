@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import { cardLinkClass, chevronClass } from "@/lib/dashboard-ui";
 
 type ClickableCardProps = {
@@ -9,13 +9,13 @@ type ClickableCardProps = {
 
 export function ClickableCard({ href, children, className = "" }: ClickableCardProps) {
   return (
-    <Link href={href} className={`${cardLinkClass} ${className}`}>
+    <DashboardLink href={href} className={`${cardLinkClass} ${className}`}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">{children}</div>
         <span className={chevronClass} aria-hidden>
           ›
         </span>
       </div>
-    </Link>
+    </DashboardLink>
   );
 }

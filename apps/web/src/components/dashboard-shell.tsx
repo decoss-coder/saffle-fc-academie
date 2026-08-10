@@ -1,13 +1,14 @@
-import Link from "next/link";
 import Image from "next/image";
 import { signOut } from "@/app/auth/actions";
 import { CLUB } from "@/lib/club";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardBreadcrumbs } from "@/components/dashboard-breadcrumbs";
+import { DashboardLink } from "@/components/dashboard-link";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { NavIconForHref } from "@/components/nav-icons";
 import type { BreadcrumbItem } from "@/lib/dashboard-ui";
 import {
+  getAuthUser,
   isParentRole,
 } from "@/lib/auth";
 import { getLinkedPlayerIds } from "@/lib/guardians";
@@ -44,9 +45,7 @@ export async function DashboardShell({
   children,
 }: DashboardShellProps) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   let showFamilyNav = isParentRole(userRole);
   if (user && !showFamilyNav) {
@@ -64,7 +63,7 @@ export async function DashboardShell({
       <div className="flex min-h-screen">
         <aside className="hidden w-72 shrink-0 border-r border-[#dce4d4] bg-[#071c16] text-white lg:flex lg:flex-col">
           <div className="border-b border-white/10 px-6 py-6">
-            <Link href="/dashboard" className="flex items-center gap-3">
+            <DashboardLink href="/dashboard" className="flex items-center gap-3">
               <Image
                 src={CLUB.assets.logo}
                 alt={CLUB.name}
@@ -76,7 +75,7 @@ export async function DashboardShell({
                 <p className="text-sm font-semibold leading-tight">{CLUB.name}</p>
                 <p className="text-xs text-emerald-100/70">{CLUB.city}</p>
               </div>
-            </Link>
+            </DashboardLink>
           </div>
 
           <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-6">
@@ -89,17 +88,16 @@ export async function DashboardShell({
                   </p>
                   <div className="mt-3 space-y-1">
                     {items.map((item) => (
-                      <Link
+                      <DashboardLink
                         key={item.href}
                         href={item.href}
-                        prefetch={false}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-emerald-50/80 transition hover:bg-white/10 hover:text-white"
                       >
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-emerald-100 ring-1 ring-white/10">
                           <NavIconForHref href={item.href} className="h-4 w-4" />
                         </span>
                         {item.label}
-                      </Link>
+                      </DashboardLink>
                     ))}
                   </div>
                 </div>
@@ -128,12 +126,12 @@ export async function DashboardShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 border-b border-[#dce4d4] bg-[#f8faf6]/90 backdrop-blur lg:hidden">
             <div className="relative flex min-h-14 items-center justify-center px-4 py-3">
-              <Link
+              <DashboardLink
                 href="/dashboard"
                 className="text-center text-sm font-semibold tracking-tight text-slate-950"
               >
                 {CLUB.shortName} · Académie CI
-              </Link>
+              </DashboardLink>
               {actions ? (
                 <div className="absolute right-4 top-1/2 max-w-[42%] -translate-y-1/2 truncate">
                   {actions}

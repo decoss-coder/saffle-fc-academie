@@ -52,7 +52,7 @@ export function SortableTh({
       <Link
         href={buildSortHref(basePath, params, sortKey, currentSort, currentDir)}
         className="inline-flex items-center gap-1 hover:text-white"
-      >
+       prefetch={false}>
         {label}
         <span className="text-green-200">{arrow}</span>
       </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 export type ClubTabItem = {
@@ -50,7 +50,7 @@ export function ClubModuleTabs({
   return (
     <nav className="flex flex-wrap gap-2" aria-label={ariaLabel}>
       {tabs.map((tab) => (
-        <Link key={tab.id} href={buildHref(tab.id)} className={tabClass(tab.id)}>
+        <DashboardLink key={tab.id} href={buildHref(tab.id)} className={tabClass(tab.id)}>
           {tab.label}
           {tab.count !== undefined ? (
             <span
@@ -63,7 +63,7 @@ export function ClubModuleTabs({
               {tab.count}
             </span>
           ) : null}
-        </Link>
+        </DashboardLink>
       ))}
     </nav>
   );

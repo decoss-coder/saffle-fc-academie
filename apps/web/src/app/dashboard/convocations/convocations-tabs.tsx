@@ -33,7 +33,7 @@ export function ConvocationsTabs({
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label="Convocations">
-      <Link href={buildHref("liste")} className={tabClass("liste")}>
+      <Link href={buildHref("liste")} className={tabClass("liste")} prefetch={false}>
         Liste
         <span
           className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
@@ -46,7 +46,7 @@ export function ConvocationsTabs({
         </span>
       </Link>
       {canManage && (
-        <Link href={buildHref("creer")} className={tabClass("creer")}>
+        <Link href={buildHref("creer")} className={tabClass("creer")} prefetch={false}>
           Créer
         </Link>
       )}

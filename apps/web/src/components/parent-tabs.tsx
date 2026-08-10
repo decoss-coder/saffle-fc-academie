@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
@@ -38,14 +38,14 @@ export function ParentTabs({ activeTab }: ParentTabsProps) {
           (tab.key === "enfants" && pathname === tab.href) ||
           (tab.key !== "enfants" && pathname.startsWith(tab.href));
         return (
-          <Link
+          <DashboardLink
             key={tab.key}
             href={tab.href}
             className={tabClass(isActive)}
             aria-current={isActive ? "page" : undefined}
           >
             {tab.label}
-          </Link>
+          </DashboardLink>
         );
       })}
     </nav>

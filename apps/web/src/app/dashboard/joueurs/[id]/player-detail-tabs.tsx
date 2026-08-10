@@ -47,7 +47,7 @@ export function PlayerDetailTabs({
   return (
     <nav className="flex flex-wrap gap-2" aria-label={`Joueur ${playerId}`}>
       {tabs.map((tab) => (
-        <Link key={tab.key} href={buildHref(tab.key)} className={tabClass(tab.key)}>
+        <Link key={tab.key} href={buildHref(tab.key)} className={tabClass(tab.key)} prefetch={false}>
           {tab.label}
         </Link>
       ))}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-link";
 import type { BreadcrumbItem } from "@/lib/dashboard-ui";
 
 export function DashboardBreadcrumbs({ items }: { items: BreadcrumbItem[] }) {
@@ -13,12 +13,12 @@ export function DashboardBreadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
               {index > 0 && <span className="text-slate-300">›</span>}
               {item.href && !isLast ? (
-                <Link
+                <DashboardLink
                   href={item.href}
                   className="font-medium text-slate-600 transition hover:text-green-800"
                 >
                   {item.label}
-                </Link>
+                </DashboardLink>
               ) : (
                 <span
                   className={isLast ? "font-medium text-slate-800" : "text-slate-600"}

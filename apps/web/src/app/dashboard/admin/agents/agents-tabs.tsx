@@ -35,7 +35,7 @@ export function AgentsTabs({
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label="Agents">
-      <Link href={buildHref("liste")} className={tabClass("liste")}>
+      <Link href={buildHref("liste")} className={tabClass("liste")} prefetch={false}>
         Liste
         <span
           className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
@@ -49,10 +49,10 @@ export function AgentsTabs({
       </Link>
       {canManage && (
         <>
-          <Link href={buildHref("ajouter")} className={tabClass("ajouter")}>
+          <Link href={buildHref("ajouter")} className={tabClass("ajouter")} prefetch={false}>
             Ajouter
           </Link>
-          <Link href={buildHref("import")} className={tabClass("import")}>
+          <Link href={buildHref("import")} className={tabClass("import")} prefetch={false}>
             Import
             {pendingCount > 0 ? (
               <span
