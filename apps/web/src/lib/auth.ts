@@ -15,7 +15,13 @@ export type UserProfile = {
   isSuperAdmin?: boolean;
 };
 
-/** Dedupes auth lookups within a single RSC request (page + shell). */
+/**
+ * Dedupes auth lookups within a single RSC request (page + shell).
+ *
+ * Middleware is responsible for refreshing the session. Here we avoid turning a
+ * lost refresh-token race into redirect("/login"), which Next.js then caches on
+ * soft navigations and makes every later click look like a logout.
+ */
 export const getAuthUser = cache(async () => {
   if (!isSupabaseConfigured()) {
     return null;
@@ -26,7 +32,27 @@ export const getAuthUser = cache(async () => {
     data: { user },
   } = await supabase.auth.getUser();
 
-  return user;
+  if (user) {
+    return user;
+  }
+
+  // Fresh client re-reads cookies. A failed getUser() may have wiped in-memory
+  // storage even though the Cookie header (and browser) still hold a session.
+  const retry = await createClient();
+  const {
+    data: { session },
+  } = await retry.auth.getSession();
+
+  if (!session?.user?.id || !session.access_token) {
+    return null;
+  }
+
+  const expiresAtMs = (session.expires_at ?? 0) * 1000;
+  if (expiresAtMs > 0 && expiresAtMs <= Date.now()) {
+    return null;
+  }
+
+  return session.user;
 });
 
 export const requireUser = cache(async () => {
