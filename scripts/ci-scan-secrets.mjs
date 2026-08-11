@@ -1,26 +1,24 @@
 #!/usr/bin/env node
 /**
- * Scan anti-secrets — sans dépendance externe.
+ * Scan anti-secrets — version canonique, sans dépendance externe.
  *
- * Adapté de `~/Desktop/TECFEE PRO/tecfee-coach/scripts/ci-scan-secrets.mjs`
- * (projet Wahami, même auteur, même famille Next.js + Supabase).
+ * Source de vérité : ~/dev-process/outils/ci-scan-secrets.mjs
+ * Copié dans chaque dépôt sous scripts/ci-scan-secrets.mjs.
+ * Toute correction se fait ICI d'abord, puis se recopie dans les projets.
  *
- * DIFFÉRENCE PRINCIPALE AVEC L'ORIGINAL : ce scan ne parcourt pas le disque,
- * il interroge `git ls-files`. Le risque à couvrir n'est pas d'avoir un secret
- * sur sa machine — c'est d'en committer un. Conséquences :
- *   - un `.env.local` non suivi par git est ignoré, sans exception à maintenir
- *   - un `.env` suivi par accident EST scanné, alors que l'original l'excluait
- *   - node_modules, .expo et ios/build ne sont jamais parcourus (rapide)
+ * PRINCIPE : le scan interroge `git ls-files`, il ne parcourt pas le disque.
+ * Le risque à couvrir est de committer un secret, pas d'en avoir un en local.
+ *   - un .env.local non suivi par git est ignoré, sans exception à maintenir
+ *   - un .env suivi par accident EST scanné
+ *   - node_modules, build et artefacts ne sont jamais parcourus
  *
- * Secrets surveillés dans ce dépôt : Supabase (service role, anon),
- * PayDunya, Wave, URLs Postgres, JWT, plus une règle générique sur les
- * constantes en majuscules se terminant par SECRET / TOKEN / API_KEY /
- * PRIVATE_KEY.
+ * Couvre les stacks utilisées : Supabase, Laravel, Expo, Capacitor, Flutter,
+ * PayDunya, Wave, Firebase.
  *
  * Sortie : fichier:ligne + type + extrait MASQUÉ. La valeur complète d'un
  * secret suspect n'est jamais affichée.
  *
- * Usage : npm run ci:scan-secrets
+ * Usage : node scripts/ci-scan-secrets.mjs
  * Sortie : 0 = propre, 1 = secret probable, 2 = erreur technique.
  */
 
@@ -32,15 +30,21 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), "..");
 
-// ── Configuration ────────────────────────────────────────────────────────────
+// ── Configuration par projet ─────────────────────────────────────────────────
 
-const SCANNED_EXTENSIONS = new Set([
-  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
-  ".json", ".md", ".yml", ".yaml", ".sql", ".sh",
-  ".env", ".example", ".plist", ".gradle", ".properties",
-]);
+/**
+ * Exceptions assumées. Chaque entrée exige une justification écrite.
+ * `file` : chemin relatif exact. `label` : libellé du patron, ou "*" pour tous.
+ */
+const EXCEPTIONS = [
+  // { file: "lib/firebase_options.dart", label: "AIza… (clé API Google)",
+  //   raison: "clés client Firebase, restreintes par empreinte de signature" },
+];
 
-/** Fichiers dont la seule présence dans git est une alerte. */
+/**
+ * Fichiers dont la seule présence dans git est une alerte.
+ * Retirer une entrée est une décision à documenter, pas un contournement.
+ */
 const FORBIDDEN_BASENAMES = new Set([
   "GoogleService-Info.plist",
   "google-services.json",
@@ -49,18 +53,53 @@ const FORBIDDEN_BASENAMES = new Set([
   ".env.production",
 ]);
 
+// ── Configuration commune ────────────────────────────────────────────────────
+
+const SCANNED_EXTENSIONS = new Set([
+  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
+  ".dart", ".php", ".kt", ".java", ".swift", ".m",
+  ".json", ".md", ".yml", ".yaml", ".sql", ".sh",
+  ".env", ".example", ".plist", ".gradle", ".properties", ".xml",
+]);
+
 const FORBIDDEN_EXTENSIONS = new Set([
   ".p8", ".p12", ".pem", ".key", ".keystore", ".jks", ".mobileprovision",
 ]);
 
-/** Ce script contient des patrons en clair par nécessité. */
-const SELF = "scripts/ci-scan-secrets.mjs";
+/**
+ * Noms de fichiers interdits par motif.
+ *
+ * Les clés de compte de service Google / Firebase Admin sont des .json au nom
+ * variable — `jla-client-firebase-adminsdk-fbsvc-2c0f9d9ea8.json` par exemple.
+ * Ni l'extension ni le nom exact ne permettaient de les repérer, alors qu'elles
+ * contiennent une `private_key` donnant un accès administrateur complet.
+ */
+const FORBIDDEN_NAME_PATTERNS = [
+  /adminsdk.*\.json$/i,
+  /service[-_]?account.*\.json$/i,
+  /^serviceAccountKey\.json$/i,
+];
 
 /**
- * Patrons surveillés.
- * `capture` : indice du groupe contenant la valeur à évaluer.
+ * Contenus interdits, quel que soit le nom du fichier. Dernier filet quand le
+ * fichier a été renommé.
  */
+const FORBIDDEN_CONTENT_PATTERNS = [
+  {
+    label: "clé privée PEM",
+    regex: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----/,
+  },
+  {
+    label: "compte de service Google / Firebase (private_key)",
+    regex: /"type"\s*:\s*"service_account"/,
+  },
+];
+
+/** Ce script contient des patrons en clair par nécessité. */
+const SELF_BASENAME = "ci-scan-secrets.mjs";
+
 const PATTERNS = [
+  // ── Supabase
   {
     label: "SUPABASE_SERVICE_ROLE_KEY=",
     regex: /\bSUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
@@ -68,9 +107,21 @@ const PATTERNS = [
   },
   {
     label: "SUPABASE_ANON_KEY=",
-    regex: /\b(?:NEXT_PUBLIC_|EXPO_PUBLIC_)?SUPABASE_ANON_KEY\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
+    regex: /\b(?:NEXT_PUBLIC_|EXPO_PUBLIC_|VITE_)?SUPABASE_ANON_KEY\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
     capture: 2,
   },
+  // ── Laravel
+  {
+    label: "APP_KEY=base64:… (clé applicative Laravel)",
+    regex: /\bAPP_KEY\s*[:=]\s*(['"]?)(base64:[A-Za-z0-9+/=]{20,})/,
+    capture: 2,
+  },
+  {
+    label: "DB_PASSWORD=",
+    regex: /\bDB_PASSWORD\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
+    capture: 2,
+  },
+  // ── Paiement
   {
     label: "PAYDUNYA_*_KEY / TOKEN=",
     regex: /\bPAYDUNYA_(?:MASTER_KEY|PRIVATE_KEY|PUBLIC_KEY|TOKEN|CALLBACK_SECRET)\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
@@ -81,14 +132,10 @@ const PATTERNS = [
     regex: /\bWAVE_API_KEY\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
     capture: 2,
   },
+  // ── Base de données
   {
     label: "DATABASE_URL=",
     regex: /\bDATABASE_URL\s*[:=]\s*(['"]?)([^'"\s,;$#]+)/,
-    capture: 2,
-  },
-  {
-    label: "constante SECRET / TOKEN / API_KEY en majuscules",
-    regex: /\b[A-Z][A-Z0-9_]*(?:SECRET|TOKEN|API_KEY|PRIVATE_KEY)\s*[:=]\s*(['"])([^'"\s]{12,})\1/,
     capture: 2,
   },
   {
@@ -102,58 +149,68 @@ const PATTERNS = [
     capture: 1,
   },
   {
-    label: "eyJ... (JWT — clé Supabase probable)",
+    label: "mysql://USER:PASS@HOST",
+    regex: /\bmysql:\/\/([^\s'"`]+)/,
+    capture: 1,
+  },
+  // ── Générique
+  {
+    label: "constante SECRET / TOKEN / API_KEY / PASSWORD",
+    regex: /\b[A-Z][A-Z0-9_]*(?:SECRET|TOKEN|API_KEY|PRIVATE_KEY|PASSWORD)\s*[:=]\s*(['"])([^'"\s]{12,})\1/,
+    capture: 2,
+  },
+  {
+    label: "eyJ… (JWT — clé Supabase probable)",
     regex: /\beyJ[a-zA-Z0-9_-]{20,}\.[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}/,
     capture: 0,
   },
   {
-    label: "sk-ant-... (clé Anthropic)",
-    regex: /\bsk-ant-[a-zA-Z0-9_-]{20,}/,
+    label: "sk-ant-… / sk_ant_… (clé Anthropic)",
+    regex: /\bsk[-_]ant[-_][a-zA-Z0-9_-]{16,}/,
     capture: 0,
   },
   {
-    label: "sk-proj-... / sk-... (clé OpenAI)",
-    regex: /\bsk-(?:proj-)?[a-zA-Z0-9]{32,}/,
+    label: "sk-proj-… / sk_… (clé OpenAI)",
+    regex: /\bsk[-_](?:proj[-_])?[a-zA-Z0-9]{24,}/,
+    capture: 0,
+  },
+  {
+    label: "AIza… (clé API Google)",
+    regex: /\bAIza[0-9A-Za-z_-]{30,}/,
     capture: 0,
   },
 ];
 
-/**
- * Placeholders structurels — ils l'emportent toujours, quelle que soit la
- * forme de la valeur.
- */
+/** Placeholders structurels — ils l'emportent toujours. */
 const PLACEHOLDER_PATTERNS = [
-  /^<[^>]*>$/,                     // <votre-cle>
-  /^\[[^\]]*\]$/,                  // [REDACTED]
-  /\[[A-Z_]+\]/,                   // …[PASSWORD]…
-  /^\$\{?[A-Z_][A-Z0-9_]*\}?$/,    // $VAR, ${VAR}
-  /^process\.env/i,                // process.env.X
+  /^<[^>]*>$/,
+  /^\[[^\]]*\]$/,
+  /\[[A-Z_]+\]/,
+  /^\$\{?[A-Z_][A-Z0-9_]*\}?$/,
+  /^process\.env/i,
   /^Deno\.env/i,
+  /^env\(/i,                       // Laravel : env('DB_PASSWORD')
+  /^String\.fromEnvironment/i,     // Dart
   /your[_-]?(key|secret|token|url|password|host)/i,
   /votre[_-]?(cle|secret|jeton|mot)/i,
   /\b(placeholder|exemple|dummy|fake|sample|redacted|hidden|fictif|fictive)\b/i,
   /^x{3,}$/i,
   /xxxxxxxx/i,
-  /\.\.\.$/,                       // valeur tronquée : sk-proj-…
+  /\.\.\.$/,
   /^\.\.\./,
-  /^(changeme|tochange|a_remplir|to_fill)$/i,
+  /^(changeme|tochange|a_remplir|to_fill|null|none|secret)$/i,
 ];
 
 /**
- * Identifiant simple — typiquement `TOKEN = value` dans du code, pas un secret.
+ * Variable simple (`TOKEN = value`) — souvent une affectation, pas un secret.
  *
- * ATTENTION : cette règle est volontairement neutralisée sur les valeurs à
- * forte entropie. Un vrai secret est presque toujours alphanumérique, donc il
- * satisfait cette expression : appliquée sans garde-fou, elle laissait passer
- * `PAYDUNYA_PRIVATE_KEY=live_private_aX9k2Lm4Qz8vBn6TrE0wYs`. C'est le défaut
- * le plus dangereux d'un scanner — un faux négatif silencieux.
+ * ATTENTION : neutralisée sur les valeurs à forte entropie. Un vrai secret est
+ * presque toujours alphanumérique, donc satisfait cette expression. Sans ce
+ * garde-fou, PAYDUNYA_PRIVATE_KEY=live_private_aX9k… passait sans alerte —
+ * le faux négatif le plus dangereux, car il produit un « OK » rassurant.
  */
 const LOOSE_IDENTIFIER = /^[a-z_][a-z0-9_]*$/i;
 
-/**
- * Vrai si la valeur a la forme d'un secret réel : assez longue et mélangeant
- * au moins deux classes de caractères (minuscules, majuscules, chiffres).
- */
 function looksHighEntropy(value) {
   if (value.length < 16) return false;
   const classes =
@@ -163,7 +220,6 @@ function looksHighEntropy(value) {
   return classes >= 2;
 }
 
-/** Lignes explicitement marquées comme exemple. */
 const LINE_IGNORE_PATTERNS = [
   /\/\/\s*(EXAMPLE|EXEMPLE)\b/i,
   /\/\*\s*(EXAMPLE|EXEMPLE)\b/i,
@@ -173,19 +229,18 @@ const LINE_IGNORE_PATTERNS = [
 
 // ── Logique ──────────────────────────────────────────────────────────────────
 
-/** Liste des fichiers suivis par git. Source de vérité du scan. */
 function trackedFiles() {
   const out = execFileSync("git", ["ls-files", "-z"], {
     cwd: ROOT,
     encoding: "utf8",
-    maxBuffer: 32 * 1024 * 1024,
+    maxBuffer: 64 * 1024 * 1024,
   });
   return out.split("\0").filter(Boolean);
 }
 
 function isScanned(relPath) {
   const base = path.basename(relPath);
-  if (relPath === SELF) return false;
+  if (base === SELF_BASENAME) return false;
   if (base.startsWith(".env")) return true;
   return SCANNED_EXTENSIONS.has(path.extname(relPath));
 }
@@ -193,9 +248,27 @@ function isScanned(relPath) {
 function isForbidden(relPath) {
   const base = path.basename(relPath);
   if (base === ".env.example") return false;
-  return (
-    FORBIDDEN_BASENAMES.has(base) ||
-    FORBIDDEN_EXTENSIONS.has(path.extname(relPath).toLowerCase())
+  if (FORBIDDEN_BASENAMES.has(base)) return true;
+  if (FORBIDDEN_EXTENSIONS.has(path.extname(relPath).toLowerCase())) return true;
+  if (FORBIDDEN_NAME_PATTERNS.some((re) => re.test(base))) return true;
+  return false;
+}
+
+/** Contenu interdit : clé privée PEM, compte de service Google. */
+function forbiddenContent(relPath) {
+  let content;
+  try {
+    content = readFileSync(path.join(ROOT, relPath), "utf8");
+  } catch {
+    return null;
+  }
+  const hit = FORBIDDEN_CONTENT_PATTERNS.find((p) => p.regex.test(content));
+  return hit ? hit.label : null;
+}
+
+function isExcepted(relPath, label) {
+  return EXCEPTIONS.some(
+    (e) => e.file === relPath && (e.label === "*" || e.label === label),
   );
 }
 
@@ -204,13 +277,11 @@ function isPlaceholder(value) {
   const trimmed = value.trim().replace(/[,;]$/, "");
   if (!trimmed) return true;
   if (PLACEHOLDER_PATTERNS.some((re) => re.test(trimmed))) return true;
-  // Règle large : seulement sur les valeurs qui n'ont pas la forme d'un secret.
   if (!looksHighEntropy(trimmed) && LOOSE_IDENTIFIER.test(trimmed)) return true;
   return false;
 }
 
-/** Vrai si le mot de passe d'une URL Postgres est masqué (faux positif docs). */
-function isPostgresUrlMasked(value) {
+function isDbUrlMasked(value) {
   const m = /^[^@:/]*:([^@/]+)@/.exec(value);
   if (!m) return false;
   const pwd = m[1];
@@ -219,7 +290,7 @@ function isPostgresUrlMasked(value) {
   if (/^\[[A-Z_]+\]$/.test(pwd)) return true;
   if (/^<[^>]*>$/.test(pwd)) return true;
   if (/^x{3,}$/i.test(pwd)) return true;
-  return /^(pass|password|pwd|user|host|port|db|database|secret|placeholder|dummy|fake|example)$/i.test(pwd);
+  return /^(pass|password|pwd|user|host|port|db|database|secret|placeholder|dummy|fake|example|motdepasse)$/i.test(pwd);
 }
 
 function mask(value) {
@@ -249,13 +320,15 @@ function scanFile(relPath) {
 
       const captured = match[pattern.capture];
       if (isPlaceholder(captured)) continue;
-      // Le test d'URL Postgres masquée porte sur la FORME de la valeur, pas sur
-      // le libellé du patron : `DATABASE_URL=postgresql://USER:PASS@HOST` était
-      // signalé à tort parce que le patron s'appelait « DATABASE_URL= ».
-      const withoutScheme = captured.replace(/^postgres(?:ql)?:\/\//, "");
-      const isPgUrl =
-        withoutScheme !== captured || pattern.label.startsWith("postgres");
-      if (isPgUrl && isPostgresUrlMasked(withoutScheme)) continue;
+      if (isExcepted(relPath, pattern.label)) continue;
+
+      // Le test d'URL masquée porte sur la FORME de la valeur, pas sur le
+      // libellé du patron : DATABASE_URL=postgresql://USER:PASS@HOST était
+      // signalé à tort parce que le patron s'appelle « DATABASE_URL= ».
+      const withoutScheme = captured.replace(/^(?:postgres(?:ql)?|mysql):\/\//, "");
+      const isDbUrl =
+        withoutScheme !== captured || /:\/\/USER:PASS@/i.test(pattern.label);
+      if (isDbUrl && isDbUrlMasked(withoutScheme)) continue;
 
       findings.push({
         file: relPath,
@@ -272,7 +345,10 @@ function scanFile(relPath) {
 
 function main() {
   const files = trackedFiles();
-  const forbidden = files.filter(isForbidden);
+  const forbidden = files
+    .filter((f) => !isExcepted(f, "*"))
+    .filter((f) => (isForbidden(f) ? true : Boolean(forbiddenContent(f))))
+    .map((f) => ({ file: f, raison: isForbidden(f) ? "nom de fichier" : forbiddenContent(f) }));
   const findings = [];
   let scanned = 0;
 
@@ -288,8 +364,12 @@ function main() {
     console.error(
       `[ci-scan-secrets] ALERTE — ${forbidden.length} fichier(s) sensible(s) suivi(s) par git :`,
     );
-    for (const f of forbidden) console.error(`  - ${f}`);
-    console.error("\nCes fichiers ne doivent jamais être versionnés. Les retirer de l'index et les ajouter au .gitignore.");
+    for (const f of forbidden) console.error(`  - ${f.file}  (${f.raison})`);
+    console.error(
+      "\nCes fichiers ne doivent pas être versionnés. Les retirer de l'index et " +
+        "les ajouter au .gitignore — ou, si le versionnement est assumé, ajouter " +
+        "une entrée dans EXCEPTIONS avec sa justification écrite.",
+    );
     process.exit(1);
   }
 
