@@ -232,7 +232,7 @@ create policy "Create payments"
     or (
       payer_user_id = auth.uid()
       and status = 'pending'
-      and payment_method = 'wave'
+      and payment_method in ('wave', 'paydunya')
       and (
         exists (
           select 1 from public.player_guardians pg

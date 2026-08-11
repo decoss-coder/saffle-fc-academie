@@ -22,11 +22,13 @@ import {
   paymentStatusVariant,
 } from "@/lib/payments/constants";
 import {
+  initiateStaffPaydunyaPayment,
   initiateStaffWavePayment,
   recordManualPayment,
 } from "@/app/dashboard/paiements/actions";
 import { ReceiptLink } from "@/app/dashboard/paiements/payment-history-client";
 import { canManageFinance } from "@/lib/permissions";
+import { getPaydunyaEnabled } from "@/lib/settings/app-settings";
 
 export default async function JoueurCotisationsPage({
   params,
@@ -37,6 +39,7 @@ export default async function JoueurCotisationsPage({
   const { user, profile } = await requireUser();
   const canManage = canManageFinance(profile.role);
   const supabase = await createClient();
+  const paydunyaEnabled = await getPaydunyaEnabled();
 
   const { data: player } = await supabase
     .from("players")
@@ -123,17 +126,32 @@ export default async function JoueurCotisationsPage({
                     </p>
                   </div>
                   {remaining >= 100 && (
-                    <form action={initiateStaffWavePayment}>
-                      <input type="hidden" name="due_id" value={due.id} />
-                      <input type="hidden" name="player_id" value={player.id} />
-                      <input type="hidden" name="amount" value={remaining} />
-                      <button
-                        type="submit"
-                        className="rounded-full bg-green-800 px-4 py-2 text-sm text-white hover:bg-green-700"
-                      >
-                        Wave {formatFcfa(remaining)}
-                      </button>
-                    </form>
+                    <div className="flex flex-wrap gap-2">
+                      {paydunyaEnabled && (
+                        <form action={initiateStaffPaydunyaPayment}>
+                          <input type="hidden" name="due_id" value={due.id} />
+                          <input type="hidden" name="player_id" value={player.id} />
+                          <input type="hidden" name="amount" value={remaining} />
+                          <button
+                            type="submit"
+                            className="rounded-full bg-green-800 px-4 py-2 text-sm text-white hover:bg-green-700"
+                          >
+                            Payer {formatFcfa(remaining)}
+                          </button>
+                        </form>
+                      )}
+                      <form action={initiateStaffWavePayment}>
+                        <input type="hidden" name="due_id" value={due.id} />
+                        <input type="hidden" name="player_id" value={player.id} />
+                        <input type="hidden" name="amount" value={remaining} />
+                        <button
+                          type="submit"
+                          className="rounded-full border border-green-800 px-4 py-2 text-sm text-green-900 hover:bg-green-50"
+                        >
+                          Wave {formatFcfa(remaining)}
+                        </button>
+                      </form>
+                    </div>
                   )}
                 </div>
                 <PaymentForm
