@@ -33,13 +33,56 @@ const ROOT = path.resolve(path.dirname(__filename), "..");
 // ── Configuration par projet ─────────────────────────────────────────────────
 
 /**
- * Exceptions assumées. Chaque entrée exige une justification écrite.
- * `file` : chemin relatif exact. `label` : libellé du patron, ou "*" pour tous.
+ * Exceptions assumées, chargées depuis `scripts/ci-scan-secrets.exceptions.json`
+ * s'il existe. Elles vivent HORS de ce fichier : ce script est une copie de la
+ * version canonique et sera réécrit à chaque mise à jour — des exceptions
+ * inscrites ici disparaîtraient silencieusement, et le scan repasserait au
+ * rouge sans que personne comprenne pourquoi.
+ *
+ * Format attendu :
+ * [
+ *   { "file": "android/app/google-services.json",
+ *     "label": "*",
+ *     "raison": "…",
+ *     "decide_par": "…", "decide_le": "AAAA-MM-JJ" }
+ * ]
+ *
+ * `label` : libellé exact du patron, ou "*" pour tous.
+ * `raison` est obligatoire : une exception sans justification écrite est une
+ * faille qu'on a oubliée.
  */
-const EXCEPTIONS = [
-  // { file: "lib/firebase_options.dart", label: "AIza… (clé API Google)",
-  //   raison: "clés client Firebase, restreintes par empreinte de signature" },
-];
+function loadExceptions() {
+  const file = path.join(path.dirname(__filename), "ci-scan-secrets.exceptions.json");
+  let raw;
+  try {
+    raw = readFileSync(file, "utf8");
+  } catch {
+    return [];
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    console.error(`[ci-scan-secrets] Exceptions illisibles (${file}) : ${err.message}`);
+    process.exit(2);
+  }
+  if (!Array.isArray(parsed)) {
+    console.error("[ci-scan-secrets] Le fichier d'exceptions doit contenir un tableau.");
+    process.exit(2);
+  }
+  for (const entry of parsed) {
+    if (!entry?.file || !entry?.label || !String(entry?.raison ?? "").trim()) {
+      console.error(
+        "[ci-scan-secrets] Exception invalide — `file`, `label` et `raison` sont " +
+          `obligatoires : ${JSON.stringify(entry)}`,
+      );
+      process.exit(2);
+    }
+  }
+  return parsed;
+}
+
+const EXCEPTIONS = loadExceptions();
 
 /**
  * Fichiers dont la seule présence dans git est une alerte.
@@ -87,7 +130,13 @@ const FORBIDDEN_NAME_PATTERNS = [
 const FORBIDDEN_CONTENT_PATTERNS = [
   {
     label: "clé privée PEM",
-    regex: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----/,
+    // Exiger de la MATIÈRE après l'en-tête, pas seulement le marqueur : un
+    // `.env.example` contient légitimement
+    // `-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----`
+    // comme gabarit. Sans ce garde-fou, le scan criait au loup sur un fichier
+    // d'exemple — et une alerte fausse détruit la confiance dans le garde-fou
+    // aussi sûrement qu'une alerte manquée.
+    regex: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----[\s"']*[A-Za-z0-9+/=]{64,}/,
   },
   {
     label: "compte de service Google / Firebase (private_key)",
@@ -198,6 +247,11 @@ const PLACEHOLDER_PATTERNS = [
   /xxxxxxxx/i,
   /\.\.\.$/,
   /^\.\.\./,
+  // Points de suspension typographiques (U+2026), courants dans la
+  // documentation française : `SUPABASE_SERVICE_ROLE_KEY=…`
+  /^…+$/,
+  /…$/,
+  /^…/,
   /^(changeme|tochange|a_remplir|to_fill|null|none|secret)$/i,
 ];
 
@@ -208,8 +262,15 @@ const PLACEHOLDER_PATTERNS = [
  * presque toujours alphanumérique, donc satisfait cette expression. Sans ce
  * garde-fou, PAYDUNYA_PRIVATE_KEY=live_private_aX9k… passait sans alerte —
  * le faux négatif le plus dangereux, car il produit un « OK » rassurant.
+ *
+ * Les tirets sont acceptés pour couvrir les fixtures de test du type
+ * `test-service-role-key` ou `test-signing-key-not-a-real-secret` : minuscules,
+ * sans chiffre, donc entropie faible. Le mot « test » n'est délibérément PAS
+ * traité comme placeholder — les clés sandbox PayDunya commencent littéralement
+ * par `test_` et restent de vrais identifiants, à forte entropie, donc
+ * signalés.
  */
-const LOOSE_IDENTIFIER = /^[a-z_][a-z0-9_]*$/i;
+const LOOSE_IDENTIFIER = /^[a-z_][a-z0-9_-]*$/i;
 
 function looksHighEntropy(value) {
   if (value.length < 16) return false;
@@ -256,6 +317,10 @@ function isForbidden(relPath) {
 
 /** Contenu interdit : clé privée PEM, compte de service Google. */
 function forbiddenContent(relPath) {
+  // `.env.example` est un gabarit par définition : l'exemption décidée dans
+  // isForbidden() doit valoir ici aussi, sinon le contrôle de contenu la
+  // court-circuite.
+  if (path.basename(relPath) === ".env.example") return null;
   let content;
   try {
     content = readFileSync(path.join(ROOT, relPath), "utf8");
@@ -359,6 +424,15 @@ function main() {
   }
 
   console.log(`[ci-scan-secrets] ${scanned} fichier(s) suivi(s) par git scanné(s).`);
+  if (EXCEPTIONS.length > 0) {
+    console.log(
+      `[ci-scan-secrets] ${EXCEPTIONS.length} exception(s) assumée(s) — voir ` +
+        "scripts/ci-scan-secrets.exceptions.json :",
+    );
+    for (const e of EXCEPTIONS) {
+      console.log(`  - ${e.file} [${e.label}] : ${e.raison}`);
+    }
+  }
 
   if (forbidden.length > 0) {
     console.error(
