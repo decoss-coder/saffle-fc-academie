@@ -12,6 +12,7 @@ import {
   looksLikeOurClientReference,
 } from "@/lib/paydunya/token";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyPlayerPaymentConfirmedAsSystem, notifyCommitteeMemberPaymentConfirmedAsSystem } from "@/lib/notifications/system";
 
 export type PaymentKind = "player" | "committee";
 
@@ -340,7 +341,17 @@ async function confirmLocalPayment(
   invoiceGross: number,
   channel: string | null,
   token: string,
-): Promise<{ ok: true; already: boolean } | { ok: false; code: string }> {
+): Promise<
+  | {
+      ok: true;
+      already: boolean;
+      remaining: number | null;
+      amount: number | null;
+      playerId: string | null;
+      memberPhone: string | null;
+    }
+  | { ok: false; code: string }
+> {
   const rpc =
     payment.kind === "player"
       ? "confirm_payment_from_provider"
@@ -368,9 +379,27 @@ async function confirmLocalPayment(
   }
 
   const row = asRecord(data);
+  const remainingRaw = row?.remaining;
+  const amountRaw = row?.amount;
+  const playerRaw = row?.player_id;
+  const memberPhoneRaw = row?.member_phone;
   return {
     ok: true,
     already: Boolean(row?.already_confirmed),
+    remaining:
+      typeof remainingRaw === "number"
+        ? remainingRaw
+        : remainingRaw != null
+          ? Number(remainingRaw)
+          : null,
+    amount:
+      typeof amountRaw === "number"
+        ? amountRaw
+        : amountRaw != null
+          ? Number(amountRaw)
+          : null,
+    playerId: typeof playerRaw === "string" ? playerRaw : payment.player_id ?? null,
+    memberPhone: typeof memberPhoneRaw === "string" ? memberPhoneRaw : null,
   };
 }
 
@@ -591,7 +620,72 @@ export async function handlePaydunyaIpn(
         );
       }
 
-      // Notifications in-app : T5 (1ʳᵉ confirmation seulement).
+      // T5 / T7 — une seule notif à la 1ʳᵉ transition (rejeu : already → skip).
+      if (!result.already) {
+        if (payment.kind === "player" && result.playerId) {
+          let dueLabel: string | null = null;
+          if (payment.player_due_id) {
+            const { data: due } = await admin
+              .from("player_dues")
+              .select("label")
+              .eq("id", payment.player_due_id)
+              .maybeSingle();
+            dueLabel = due?.label ?? null;
+          }
+
+          const notified = await notifyPlayerPaymentConfirmedAsSystem(admin, {
+            playerId: result.playerId,
+            amount: result.amount ?? payment.amount,
+            dueLabel,
+            remaining: result.remaining,
+          });
+          if (!notified.ok) {
+            console.error(
+              "[paydunya/ipn] notification failed after confirm",
+              notified.error,
+              { paymentId: payment.id },
+            );
+          }
+        }
+
+        if (payment.kind === "committee" && result.memberPhone) {
+          let dueLabel: string | null = null;
+          if (payment.committee_due_id) {
+            const { data: due } = await admin
+              .from("committee_dues")
+              .select("label")
+              .eq("id", payment.committee_due_id)
+              .maybeSingle();
+            dueLabel = due?.label ?? null;
+          }
+
+          const { data: registry } = await admin
+            .from("phone_registry")
+            .select("linked_user_id")
+            .eq("phone_normalized", result.memberPhone)
+            .maybeSingle();
+
+          if (registry?.linked_user_id) {
+            const notified = await notifyCommitteeMemberPaymentConfirmedAsSystem(
+              admin,
+              {
+                userId: registry.linked_user_id,
+                amount: result.amount ?? payment.amount,
+                dueLabel,
+                remaining: result.remaining,
+              },
+            );
+            if (!notified.ok) {
+              console.error(
+                "[paydunya/ipn] committee notification failed",
+                notified.error,
+                { paymentId: payment.id },
+              );
+            }
+          }
+        }
+      }
+
       return json({ status: "ok" }, 200, outboundCalled);
     }
 

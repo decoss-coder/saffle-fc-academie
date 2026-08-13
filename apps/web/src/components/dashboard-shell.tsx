@@ -111,7 +111,13 @@ export async function DashboardShell({
               <p className="mt-1 text-xs uppercase tracking-[0.16em] text-emerald-100/60">
                 {userRole}
               </p>
-              <div className="mt-4">
+              <div className="mt-4 space-y-2">
+                <DashboardLink
+                  href="/dashboard/compte"
+                  className="block w-full rounded-xl border border-white/15 px-3 py-2 text-center text-sm font-medium text-white transition hover:bg-white/10"
+                >
+                  Mon compte
+                </DashboardLink>
                 <SignOutButton className="w-full rounded-xl border border-white/15 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10" />
               </div>
             </div>

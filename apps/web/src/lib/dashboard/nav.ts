@@ -54,6 +54,7 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
       label: "Notifications",
       group: "Pilotage",
     },
+    { href: "/dashboard/compte", label: "Mon compte", group: "Pilotage" },
   ];
 
   if (showFamilyNav) {

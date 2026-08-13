@@ -36,6 +36,26 @@ Sport
 - Politique de confidentialité : https://saffle-fc-academie.vercel.app/confidentialite
 - Site web : https://saffle-fc-academie.vercel.app
 
+## Accès test — Google Play Console (App access)
+
+Compte **parent** partagé avec App Store Review (ne pas utiliser d’autre compte) :
+
+| Champ | Valeur |
+|---|---|
+| Identifiant | `0700000000` (téléphone, pas e-mail) |
+| Mot de passe | `SaffleReview2026!` |
+| Rôle | parent — « Admin test » |
+
+Parcours pour les reviewers Google :
+1. Ouvrir l’app → écran de connexion
+2. Saisir le numéro `0700000000` et le mot de passe ci-dessus
+3. Accéder à l’espace parent (enfants / convocations / paiements / profil)
+4. Suppression de compte : Profil → Supprimer mon compte (ne pas le faire en review sauf test dédié)
+
+Notes :
+- Connexion par **téléphone + mot de passe** (pas OTP e-mail).
+- Le compte admin `0700000001` (Google Play Reviewer) reste en base mais **n’est plus le compte à fournir** dans la Console : utiliser uniquement le parent `0700000000`.
+
 ## Assets à préparer manuellement (pas d'émulateur Android dans cet environnement)
 - Icône haute résolution 512×512 PNG, sans transparence (à exporter depuis assets/icon.png)
 - Graphique de fonctionnalité (feature graphic) 1024×500
@@ -49,7 +69,7 @@ D'après ce que l'app collecte réellement (voir /confidentialite) :
 - Photos : photo du joueur → collectée, optionnelle
 - Toutes les données sont chiffrées en transit (HTTPS/Supabase)
 - Aucune donnée n'est vendue à des tiers
-- L'utilisateur peut demander la suppression de ses données (voir politique de confidentialité)
+- L'utilisateur peut supprimer son compte depuis l'app (Profil → Supprimer mon compte) ou demander la suppression de ses données (voir politique de confidentialité)
 
 ## Classification du contenu
 Questionnaire de classification à remplir dans Play Console — application

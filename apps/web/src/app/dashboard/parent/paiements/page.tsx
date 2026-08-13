@@ -12,6 +12,8 @@ import {
   paymentStatusVariant,
 } from "@/lib/payments/constants";
 import { initiatePaydunyaPayment, initiateWavePayment } from "@/app/dashboard/paiements/actions";
+import { OnlinePaymentForm } from "@/components/online-payment-form";
+import { getPaydunyaEnabled, getWaveDirectEnabled } from "@/lib/settings/app-settings";
 import { redirect } from "next/navigation";
 import { unwrapRelation } from "@/lib/supabase/relation";
 import { EmptyState } from "@/components/empty-state";
@@ -19,7 +21,7 @@ import { InfoBanner } from "@/components/info-banner";
 import { DueStatusBadge } from "@/components/due-status-badge";
 import { StatusBadge } from "@/components/status-badge";
 import { ParentTabs } from "@/components/parent-tabs";
-import { matriculeClass } from "@/lib/dashboard-ui";
+import { matriculeClass, rowCompact } from "@/lib/dashboard-ui";
 import {
   DataTable,
   DataTableBody,
@@ -27,10 +29,8 @@ import {
   DataTableTh,
   ListCount,
 } from "@/components/data-table";
-import { rowCompact } from "@/lib/dashboard-ui";
 import { ReceiptLink } from "@/app/dashboard/paiements/payment-history-client";
 import { ParentPaiementsTabs } from "../parent-paiements-tabs";
-import { getPaydunyaEnabled } from "@/lib/settings/app-settings";
 
 export default async function ParentPaymentsPage({
   searchParams,
@@ -51,6 +51,7 @@ export default async function ParentPaymentsPage({
   }
 
   const paydunyaEnabled = await getPaydunyaEnabled();
+  const waveDirectEnabled = await getWaveDirectEnabled();
   const playerIds = await getLinkedPlayerIds(supabase, user.id);
 
   const { data: dues } = playerIds.length
@@ -93,11 +94,13 @@ export default async function ParentPaymentsPage({
   const errorMessage =
     params.error === "paydunya_pending"
       ? "Le paiement est en cours de vérification. Actualisez dans un instant."
-      : params.error === "paydunya" || params.error === "paydunya_disabled"
-        ? "Le service de paiement est indisponible. Réessayez dans un instant."
-        : params.error
-          ? "Une erreur est survenue. Réessayez."
-          : null;
+      : params.error === "invalid_amount"
+        ? "Montant invalide : minimum 100 FCFA et au plus le reste dû."
+        : params.error === "paydunya" || params.error === "paydunya_disabled"
+          ? "Le service de paiement est indisponible. Réessayez dans un instant."
+          : params.error
+            ? "Une erreur est survenue. Réessayez."
+            : null;
 
   return (
     <DashboardShell
@@ -165,31 +168,31 @@ export default async function ParentPaymentsPage({
                     <DueStatusBadge status={due.status} />
                   </p>
                   {remaining >= 100 && (
-                    <div className="mt-4 flex flex-wrap items-end gap-3">
+                    <div className="mt-4 space-y-3">
                       {paydunyaEnabled && (
-                        <form action={initiatePaydunyaPayment} className="flex flex-wrap items-end gap-3">
-                          <input type="hidden" name="due_id" value={due.id} />
-                          <input type="hidden" name="amount" value={remaining} />
-                          <input type="hidden" name="return_path" value="/dashboard/parent/paiements" />
-                          <button
-                            type="submit"
-                            className="rounded-full bg-green-800 px-6 py-2.5 text-sm font-medium text-white hover:bg-green-700"
-                          >
-                            Payer {formatFcfa(remaining)}
-                          </button>
-                        </form>
+                        <OnlinePaymentForm
+                          action={initiatePaydunyaPayment}
+                          dueId={due.id}
+                          remaining={remaining}
+                          returnPath="/dashboard/parent/paiements"
+                          submitLabel="Payer en ligne"
+                        />
                       )}
-                      <form action={initiateWavePayment} className="flex flex-wrap items-end gap-3">
-                        <input type="hidden" name="due_id" value={due.id} />
-                        <input type="hidden" name="amount" value={remaining} />
-                        <input type="hidden" name="return_path" value="/dashboard/parent/paiements" />
-                        <button
-                          type="submit"
-                          className="rounded-full border border-green-800 px-6 py-2.5 text-sm font-medium text-green-900 hover:bg-green-50"
-                        >
-                          Payer {formatFcfa(remaining)} avec Wave
-                        </button>
-                      </form>
+                      {waveDirectEnabled && (
+                        <OnlinePaymentForm
+                          action={initiateWavePayment}
+                          dueId={due.id}
+                          remaining={remaining}
+                          returnPath="/dashboard/parent/paiements"
+                          submitLabel="Payer avec Wave"
+                          variant="secondary"
+                        />
+                      )}
+                      {!paydunyaEnabled && !waveDirectEnabled && (
+                        <p className="text-sm text-amber-800">
+                          Paiement en ligne momentanément indisponible. Contactez le club.
+                        </p>
+                      )}
                     </div>
                   )}
                 </article>

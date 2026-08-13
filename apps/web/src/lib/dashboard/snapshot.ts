@@ -139,7 +139,7 @@ async function fetchRawCounts(
           .from("payments")
           .select("*", { count: "exact", head: true })
           .eq("status", "pending")
-          .eq("payment_method", "wave")
+          .in("payment_method", ["wave", "paydunya"])
       : Promise.resolve({ count: 0 }),
     canViewClubOperations(role)
       ? supabase

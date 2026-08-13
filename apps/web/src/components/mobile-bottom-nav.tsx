@@ -100,6 +100,14 @@ export function MobileBottomNav({
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-900">{userName}</p>
               </div>
+              <Link
+                href="/dashboard/compte"
+                prefetch={false}
+                onClick={() => setPlusOpen(false)}
+                className="flex items-center gap-3 rounded-xl border border-[#e3eadf] px-4 py-3 text-sm font-medium text-slate-800 hover:bg-[#f5f7f2]"
+              >
+                Mon compte
+              </Link>
               <SignOutButton className="w-full rounded-xl border border-[#e3eadf] bg-white px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-[#f5f7f2]" />
               </div>
             </div>

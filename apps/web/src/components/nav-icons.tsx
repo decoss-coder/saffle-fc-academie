@@ -134,6 +134,7 @@ const NAV_ICON_MAP: Record<string, ComponentType<NavIconProps>> = {
   "/dashboard/budget": NavIconChart,
   "/dashboard/admin/agents": NavIconShield,
   "/dashboard/admin/telephones": NavIconShield,
+  "/dashboard/compte": NavIconShield,
 };
 
 export function NavIconForHref({

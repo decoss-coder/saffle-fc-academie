@@ -11,6 +11,7 @@ import {
   paymentStatusVariant,
 } from "@/lib/payments/constants";
 import { confirmPayment, createGroupDue, createIndividualDue, cancelPlayerDue, updatePlayerDue } from "./actions";
+import { resolveReconciliationAlert } from "./reconciliation-actions";
 import { CreateGroupDueForm } from "./create-group-due-form";
 import { CreateIndividualDueForm } from "./create-individual-due-form";
 import { GroupTabs } from "@/components/group-tabs";
@@ -133,13 +134,24 @@ export default async function PaiementsPage({
     .from("payments")
     .select(
       `
-      id, amount, status, payment_method, created_at, wave_checkout_url,
+      id, amount, status, payment_method, created_at, wave_checkout_url, checkout_url,
       players ( first_name, last_name, team ),
       player_dues ( label )
     `,
     )
     .eq("status", "pending")
     .order("created_at", { ascending: false });
+
+  const { data: openAlerts } = canManage
+    ? await supabase
+        .from("payment_reconciliation_alerts")
+        .select(
+          "id, provider_token, client_reference, amount, kind, status, created_at",
+        )
+        .eq("status", "open")
+        .order("created_at", { ascending: false })
+        .limit(50)
+    : { data: [] };
 
   const { data: allOpenDues } = await supabase
     .from("player_dues")
@@ -250,17 +262,73 @@ export default async function PaiementsPage({
           <CreateIndividualDueForm players={playerOptions} action={createIndividualDue} />
         </div>
       ) : activeTab === "wave" && canManage ? (
-        <section className="space-y-4">
+        <section className="space-y-8">
+          {(openAlerts?.length ?? 0) > 0 && (
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-amber-800">
+                Encaissements non rattachés
+              </h2>
+              {openAlerts!.map((alert) => (
+                <article
+                  key={alert.id}
+                  className="rounded-2xl border border-amber-300 bg-white p-4 shadow-sm"
+                >
+                  <p className="font-medium text-green-900">
+                    {alert.amount != null
+                      ? formatFcfa(Number(alert.amount))
+                      : "Montant inconnu"}
+                    {alert.kind ? ` · ${alert.kind}` : ""}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Réf. {alert.client_reference ?? "—"} · jeton{" "}
+                    {alert.provider_token
+                      ? `${alert.provider_token.slice(0, 8)}…`
+                      : "—"}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {new Date(alert.created_at).toLocaleString("fr-CI")}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <form action={resolveReconciliationAlert}>
+                      <input type="hidden" name="alert_id" value={alert.id} />
+                      <input type="hidden" name="status" value="resolved" />
+                      <button
+                        type="submit"
+                        className="rounded-full bg-green-800 px-4 py-1.5 text-xs text-white"
+                      >
+                        Marquer traité
+                      </button>
+                    </form>
+                    <form action={resolveReconciliationAlert}>
+                      <input type="hidden" name="alert_id" value={alert.id} />
+                      <input type="hidden" name="status" value="ignored" />
+                      <button
+                        type="submit"
+                        className="rounded-full border border-slate-300 px-4 py-1.5 text-xs text-slate-700"
+                      >
+                        Ignorer
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-green-700">
-            Paiements Wave en attente de confirmation
+            Paiements en ligne en attente de confirmation
           </h2>
           {!pendingPayments?.length ? (
-            <EmptyState message="Aucun paiement Wave en attente de confirmation." />
+            <EmptyState message="Aucun paiement en ligne en attente de confirmation." />
           ) : (
             <div className="space-y-3">
               {pendingPayments.map((payment) => {
                 const player = unwrapRelation(payment.players);
                 const due = unwrapRelation(payment.player_dues);
+                const checkoutUrl =
+                  (payment as { checkout_url?: string | null }).checkout_url ??
+                  payment.wave_checkout_url;
                 return (
                   <article
                     key={payment.id}
@@ -276,20 +344,21 @@ export default async function PaiementsPage({
                       </p>
                       <p className="text-sm text-slate-600">
                         {due?.label ?? "Cotisation"} ·{" "}
-                        {PAYMENT_METHOD_LABELS[payment.payment_method]}
+                        {PAYMENT_METHOD_LABELS[payment.payment_method] ??
+                          payment.payment_method}
                       </p>
                       <StatusBadge
                         label={PAYMENT_STATUS_LABELS[payment.status] ?? payment.status}
                         variant={paymentStatusVariant(payment.status)}
                       />
-                      {payment.wave_checkout_url && (
+                      {checkoutUrl && (
                         <a
-                          href={payment.wave_checkout_url}
+                          href={checkoutUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="block text-sm text-green-800 underline"
                         >
-                          Ouvrir le lien Wave
+                          Ouvrir le lien de paiement
                         </a>
                       )}
                     </div>
@@ -307,6 +376,7 @@ export default async function PaiementsPage({
               })}
             </div>
           )}
+          </div>
         </section>
       ) : (
         <section className="space-y-4">

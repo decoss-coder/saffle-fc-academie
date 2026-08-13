@@ -54,6 +54,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  const { data: waveFlag } = await supabase
+    .from("app_settings")
+    .select("value")
+    .eq("key", "wave_direct_enabled")
+    .maybeSingle();
+  if (String(waveFlag?.value ?? "").trim().toLowerCase() !== "true") {
+    return NextResponse.json({ error: "wave_disabled" }, { status: 503 });
+  }
+
   if (kind === "player") {
     const { data: due } = await supabase
       .from("player_dues")

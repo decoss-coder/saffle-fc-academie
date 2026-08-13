@@ -17,7 +17,7 @@ export const DUE_STATUS_LABELS: Record<string, string> = {
 };
 
 export const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  pending: "En attente Wave",
+  pending: "En attente",
   completed: "Confirmé",
   failed: "Échoué",
   cancelled: "Annulé",
@@ -25,6 +25,7 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
 };
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  paydunya: "PayDunya",
   wave: "Wave",
   cash: "Espèces",
   bank_transfer: "Virement",

@@ -11,12 +11,14 @@ import {
   paymentStatusVariant,
 } from "@/lib/payments/constants";
 import { initiatePaydunyaPayment, initiateWavePayment } from "@/app/dashboard/paiements/actions";
+import { OnlinePaymentForm } from "@/components/online-payment-form";
+import { getPaydunyaEnabled, getWaveDirectEnabled } from "@/lib/settings/app-settings";
 import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
 import { InfoBanner } from "@/components/info-banner";
 import { DueStatusBadge } from "@/components/due-status-badge";
 import { StatusBadge } from "@/components/status-badge";
-import { matriculeClass } from "@/lib/dashboard-ui";
+import { matriculeClass, rowCompact } from "@/lib/dashboard-ui";
 import {
   DataTable,
   DataTableBody,
@@ -24,10 +26,8 @@ import {
   DataTableTh,
   ListCount,
 } from "@/components/data-table";
-import { rowCompact } from "@/lib/dashboard-ui";
 import { ReceiptLink } from "@/app/dashboard/paiements/payment-history-client";
 import { ParentPaiementsTabs } from "@/app/dashboard/parent/parent-paiements-tabs";
-import { getPaydunyaEnabled } from "@/lib/settings/app-settings";
 
 export default async function PlayerPaymentsPage({
   searchParams,
@@ -47,6 +47,7 @@ export default async function PlayerPaymentsPage({
   const canPay = profile.role === "player_team_a";
   const supabase = await createClient();
   const paydunyaEnabled = await getPaydunyaEnabled();
+  const waveDirectEnabled = await getWaveDirectEnabled();
 
   const { data: player } = await supabase
     .from("players")
@@ -158,31 +159,31 @@ export default async function PlayerPaymentsPage({
                   <DueStatusBadge status={due.status} />
                 </p>
                 {canPay && remaining >= 100 && (
-                  <div className="mt-4 flex flex-wrap gap-3">
+                  <div className="mt-4 space-y-3">
                     {paydunyaEnabled && (
-                      <form action={initiatePaydunyaPayment}>
-                        <input type="hidden" name="due_id" value={due.id} />
-                        <input type="hidden" name="amount" value={remaining} />
-                        <input type="hidden" name="return_path" value="/dashboard/player/paiements" />
-                        <button
-                          type="submit"
-                          className="rounded-full bg-green-800 px-6 py-2.5 text-sm font-medium text-white hover:bg-green-700"
-                        >
-                          Payer {formatFcfa(remaining)}
-                        </button>
-                      </form>
+                      <OnlinePaymentForm
+                        action={initiatePaydunyaPayment}
+                        dueId={due.id}
+                        remaining={remaining}
+                        returnPath="/dashboard/player/paiements"
+                        submitLabel="Payer en ligne"
+                      />
                     )}
-                    <form action={initiateWavePayment}>
-                      <input type="hidden" name="due_id" value={due.id} />
-                      <input type="hidden" name="amount" value={remaining} />
-                      <input type="hidden" name="return_path" value="/dashboard/player/paiements" />
-                      <button
-                        type="submit"
-                        className="rounded-full border border-green-800 px-6 py-2.5 text-sm font-medium text-green-900 hover:bg-green-50"
-                      >
-                        Payer {formatFcfa(remaining)} avec Wave
-                      </button>
-                    </form>
+                    {waveDirectEnabled && (
+                      <OnlinePaymentForm
+                        action={initiateWavePayment}
+                        dueId={due.id}
+                        remaining={remaining}
+                        returnPath="/dashboard/player/paiements"
+                        submitLabel="Payer avec Wave"
+                        variant="secondary"
+                      />
+                    )}
+                    {!paydunyaEnabled && !waveDirectEnabled && (
+                      <p className="text-sm text-amber-800">
+                        Paiement en ligne momentanément indisponible.
+                      </p>
+                    )}
                   </div>
                 )}
               </article>

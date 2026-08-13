@@ -38,7 +38,7 @@ export function PaiementsTabs({
       </Link>
       {canManage && (
         <Link href={buildHref("wave")} className={tabClass("wave")} prefetch={false}>
-          Wave
+          En ligne
           {pendingWaveCount > 0 && (
             <span
               className={`ml-2 rounded-full px-2 py-0.5 text-xs ${

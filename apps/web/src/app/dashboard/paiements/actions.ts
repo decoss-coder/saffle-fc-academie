@@ -10,7 +10,7 @@ import { MIN_PAYMENT_FCFA } from "@/lib/payments/constants";
 import { PLAYER_GROUPS, playersInTeam } from "@/lib/players/constants";
 import { notifyPlayerStakeholders, notifyUser } from "@/lib/notifications/actions";
 import { initiatePlayerPaydunyaCheckout } from "@/lib/paydunya/initiate";
-import { getPaydunyaEnabled } from "@/lib/settings/app-settings";
+import { getPaydunyaEnabled, getWaveDirectEnabled } from "@/lib/settings/app-settings";
 
 export type PaymentFormState = { error?: string; success?: string };
 
@@ -235,6 +235,10 @@ export async function initiateWavePayment(formData: FormData) {
   const amount = Number(formData.get("amount") ?? 0);
   const returnPath =
     String(formData.get("return_path") ?? "") || "/dashboard/parent/paiements";
+
+  if (!(await getWaveDirectEnabled())) {
+    redirect(`${returnPath}?error=wave_disabled`);
+  }
 
   if (!dueId || amount < MIN_PAYMENT_FCFA) {
     redirect(`${returnPath}?error=invalid_amount`);

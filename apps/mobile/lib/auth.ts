@@ -100,3 +100,39 @@ export async function signOut() {
   const supabase = getSupabase();
   await supabase.auth.signOut();
 }
+
+/** Suppression définitive du compte Auth (pont web / App Store 5.1.1). */
+export async function deleteAccount(): Promise<AuthResult> {
+  const supabase = getSupabase();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) {
+    return { error: "Session expirée, reconnectez-vous." };
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${getAppUrl()}/api/mobile-delete-account`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch {
+    return { error: "Impossible de contacter le serveur. Vérifiez votre connexion." };
+  }
+
+  const body = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    success?: boolean;
+  };
+
+  if (!response.ok || !body.success) {
+    return {
+      error: body.error ?? "Impossible de supprimer le compte. Contactez le club.",
+    };
+  }
+
+  await supabase.auth.signOut();
+  return { success: true };
+}

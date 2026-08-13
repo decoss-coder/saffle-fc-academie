@@ -55,3 +55,28 @@ export async function getPaydunyaEnabled(): Promise<boolean> {
 export async function getWaveDirectEnabled(): Promise<boolean> {
   return getAppSettingBool("wave_direct_enabled", false);
 }
+
+/** Upsert admin-only (RLS). Invalide le cache processus immédiatement. */
+export async function setAppSettingBool(
+  key: "paydunya_enabled" | "wave_direct_enabled",
+  value: boolean,
+  updatedBy: string | null,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("app_settings").upsert(
+    {
+      key,
+      value: value ? "true" : "false",
+      updated_at: new Date().toISOString(),
+      updated_by: updatedBy,
+    },
+    { onConflict: "key" },
+  );
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  invalidateAppSettingsCache(key);
+  return { ok: true };
+}

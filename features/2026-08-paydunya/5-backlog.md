@@ -224,16 +224,27 @@ l'activer pour accepter T4).
 ### T5 — Notifier le payeur après confirmation IPN
 
 **Pourquoi** : ne pas dégrader l'UX Wave (notif à la confirm manuelle).
-**Fichiers concernés** : helpers notifications invocables hors cookie session ;
-route IPN ; miroir textes de `confirmPayment`.
+**Fichiers concernés** : `apps/web/src/lib/notifications/system.ts` ;
+`apps/web/src/lib/paydunya/ipn.ts` ;
+migration `GRANT … create_player_notifications TO service_role`.
 
 **Critères d'acceptation**
-- [ ] 1ʳᵉ confirmation IPN → notification in-app (même table) au parent /
-      parties prenantes, avec montant de l'acompte et reste s'il en reste.
-- [ ] Rejeu IPN → **pas** de seconde notification.
-- [ ] Confirm manuelle continue de notifier comme aujourd'hui.
+- [ ] 1ʳᵉ confirmation IPN → notification in-app (même table / même RPC
+      `create_player_notifications`) aux parents + staff concernés, avec
+      montant de l'acompte et reste s'il en reste (ou « Cotisation soldée »).
+- [ ] Rejeu IPN (`already_confirmed`) → **pas** de seconde notification.
+- [ ] Confirm manuelle (`notifyPlayerStakeholders` / cookie session) continue
+      de notifier comme aujourd'hui.
+- [ ] Échec de notification après confirm réussie : IPN répond quand même
+      **200** (ne pas faire réessayer PayDunya) ; erreur journalisée serveur.
 
-**Tests (manuel)** : payer sandbox → IPN → cloche notifications ; rejouer IPN.
+**Tests (manuel)** :
+1. Appliquer la migration `20260813120000_notify_ipn_service_role.sql`.
+2. Via mock local (`PAYDUNYA_IPN_ALLOW_MOCK` + verrou T4) : confirmer un
+   pending joueur → une ligne dans `notifications` pour un guardian.
+3. Rejouer le même IPN → pas de nouvelle ligne notif.
+4. Confirm manuelle staff → notif inchangée (« confirmé par le trésorier »).
+
 **Dépend de** : T4
 **Feature flag** : sans objet.
 

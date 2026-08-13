@@ -19,19 +19,33 @@ import {
   paymentStatusVariant,
 } from "@/lib/payments/constants";
 import { requireCommitteeMember } from "@/lib/permissions";
-import { initiateCommitteeWavePayment } from "../actions";
+import { initiateCommitteeWavePayment, initiateCommitteePaydunyaPayment } from "../actions";
+import { OnlinePaymentForm } from "@/components/online-payment-form";
+import {
+  getPaydunyaEnabled,
+  getWaveDirectEnabled,
+} from "@/lib/settings/app-settings";
 import { MesCotisationsTabs } from "./mes-cotisations-tabs";
 
 export default async function MesCotisationsComitePage({
   searchParams,
 }: {
-  searchParams: Promise<{ wave?: string; error?: string; tab?: string }>;
+  searchParams: Promise<{
+    wave?: string;
+    paydunya?: string;
+    error?: string;
+    tab?: string;
+  }>;
 }) {
   const params = await searchParams;
   const activeTab = params.tab === "historique" ? "historique" : "en-cours";
 
   const { profile, user } = await requireCommitteeMember();
   const supabase = await createClient();
+  const [paydunyaEnabled, waveDirectEnabled] = await Promise.all([
+    getPaydunyaEnabled(),
+    getWaveDirectEnabled(),
+  ]);
 
   const { data: registry } = await supabase
     .from("phone_registry")
@@ -94,6 +108,20 @@ export default async function MesCotisationsComitePage({
       ? "Paiement Wave effectué. Le trésorier confirmera sous peu."
       : params.wave === "error"
         ? "Paiement annulé ou échoué."
+        : null;
+
+  const paydunyaMessage =
+    params.paydunya === "success"
+      ? "Paiement reçu. La confirmation apparaît sous peu — actualisez si besoin."
+      : params.paydunya === "cancel"
+        ? "Paiement annulé. Vous pouvez réessayer quand vous voulez."
+        : null;
+
+  const errorMessage =
+    params.error === "paydunya_pending"
+      ? "Le paiement est en cours de vérification. Actualisez dans un instant."
+      : params.error === "invalid_amount"
+        ? "Montant invalide : minimum 100 FCFA et au plus le reste dû."
         : params.error
           ? "Une erreur est survenue."
           : null;
@@ -109,11 +137,15 @@ export default async function MesCotisationsComitePage({
       userRole={profile.role}
     >
       <InfoBanner>
-        Cotisations du comité directeur pour {registry.full_name}. Payez avec
-        Wave ou consultez l&apos;historique.
+        Cotisations du comité directeur pour {registry.full_name}. Le club ne
+        facture aucun frais supplémentaire.
       </InfoBanner>
 
       {waveMessage && <InfoBanner title="Wave">{waveMessage}</InfoBanner>}
+      {paydunyaMessage && (
+        <InfoBanner title="Paiement">{paydunyaMessage}</InfoBanner>
+      )}
+      {errorMessage && <InfoBanner title="Erreur">{errorMessage}</InfoBanner>}
 
       <Suspense fallback={<div className="h-10" />}>
         <MesCotisationsTabs
@@ -144,21 +176,32 @@ export default async function MesCotisationsComitePage({
                     <DueStatusBadge status={due.status} />
                   </p>
                   {remaining >= 100 && (
-                    <form action={initiateCommitteeWavePayment} className="mt-4">
-                      <input type="hidden" name="due_id" value={due.id} />
-                      <input type="hidden" name="amount" value={remaining} />
-                      <input
-                        type="hidden"
-                        name="return_path"
-                        value="/dashboard/comite/mes-cotisations"
-                      />
-                      <button
-                        type="submit"
-                        className="rounded-full bg-green-800 px-6 py-2.5 text-sm font-medium text-white"
-                      >
-                        Payer {formatFcfa(remaining)} avec Wave
-                      </button>
-                    </form>
+                    <div className="mt-4 space-y-3">
+                      {paydunyaEnabled && (
+                        <OnlinePaymentForm
+                          action={initiateCommitteePaydunyaPayment}
+                          dueId={due.id}
+                          remaining={remaining}
+                          returnPath="/dashboard/comite/mes-cotisations"
+                          submitLabel="Payer en ligne"
+                        />
+                      )}
+                      {waveDirectEnabled && (
+                        <OnlinePaymentForm
+                          action={initiateCommitteeWavePayment}
+                          dueId={due.id}
+                          remaining={remaining}
+                          returnPath="/dashboard/comite/mes-cotisations"
+                          submitLabel="Payer avec Wave"
+                          variant="secondary"
+                        />
+                      )}
+                      {!paydunyaEnabled && !waveDirectEnabled && (
+                        <p className="text-sm text-amber-800">
+                          Paiement en ligne momentanément indisponible.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </article>
               );
