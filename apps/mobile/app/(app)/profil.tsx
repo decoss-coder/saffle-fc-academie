@@ -1,18 +1,69 @@
+import { useState } from "react";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession, type UserRole } from "../../lib/session";
 import { ROLE_LABELS } from "../../lib/permissions";
 import { initials } from "../../lib/profile";
-import { signOut } from "../../lib/auth";
+import { deleteAccount, signOut } from "../../lib/auth";
 import { colors, fonts } from "../../lib/theme";
+
+const PRIVACY_URL = "https://saffle-fc-academie.vercel.app/confidentialite";
 
 export default function ProfilScreen() {
   const { profile } = useSession();
   const insets = useSafeAreaInsets();
+  const [deleting, setDeleting] = useState(false);
 
   async function handleSignOut() {
     await signOut();
+    router.replace("/login");
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+      "Supprimer mon compte ?",
+      "Action définitive : vous ne pourrez plus vous connecter. Votre numéro restera dans le registre du club ; un admin pourra vous réactiver plus tard si besoin.",
+      [
+        { text: "Annuler", style: "cancel" },
+        {
+          text: "Continuer",
+          style: "destructive",
+          onPress: () => {
+            Alert.alert(
+              "Dernière confirmation",
+              "Confirmez-vous la suppression définitive de votre compte ?",
+              [
+                { text: "Annuler", style: "cancel" },
+                {
+                  text: "Oui, supprimer",
+                  style: "destructive",
+                  onPress: () => void runDelete(),
+                },
+              ],
+            );
+          },
+        },
+      ],
+    );
+  }
+
+  async function runDelete() {
+    setDeleting(true);
+    const result = await deleteAccount();
+    setDeleting(false);
+    if (result.error) {
+      Alert.alert("Suppression impossible", result.error);
+      return;
+    }
     router.replace("/login");
   }
 
@@ -38,31 +89,30 @@ export default function ProfilScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>COMPTE</Text>
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>Modifier mon profil</Text>
-          <Text style={styles.rowChevron}>›</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>Changer mon mot de passe</Text>
-          <Text style={styles.rowChevron}>›</Text>
-        </View>
-      </View>
-
-      <View style={styles.section}>
         <Text style={styles.sectionTitle}>À PROPOS</Text>
-        <View style={styles.row}>
+        <Pressable
+          style={styles.row}
+          onPress={() => void Linking.openURL(PRIVACY_URL)}
+        >
           <Text style={styles.rowLabel}>Confidentialité</Text>
           <Text style={styles.rowChevron}>›</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>Conditions d'utilisation</Text>
-          <Text style={styles.rowChevron}>›</Text>
-        </View>
+        </Pressable>
       </View>
 
-      <Pressable onPress={handleSignOut} style={styles.logoutButton}>
+      <Pressable onPress={handleSignOut} style={styles.logoutButton} disabled={deleting}>
         <Text style={styles.logoutText}>Déconnexion</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={confirmDelete}
+        style={styles.deleteButton}
+        disabled={deleting}
+      >
+        {deleting ? (
+          <ActivityIndicator color={colors.danger} />
+        ) : (
+          <Text style={styles.deleteText}>Supprimer mon compte</Text>
+        )}
       </Pressable>
     </View>
   );
@@ -119,4 +169,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logoutText: { color: colors.danger, fontSize: 15, fontFamily: fonts.medium },
+  deleteButton: {
+    marginHorizontal: 20,
+    marginTop: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  deleteText: {
+    color: colors.danger,
+    fontSize: 14,
+    fontFamily: fonts.medium,
+    textDecorationLine: "underline",
+  },
 });

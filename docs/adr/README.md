@@ -35,6 +35,7 @@ Chaque ADR suit la structure :
 | [0018](./0018-durcissement-securite-supabase.md) | Durcissement sécurité Supabase — `search_path` fixé, policy manquante sur l'audit des paiements | Accepté |
 | [0019](./0019-reinitialisation-manuelle-mot-de-passe-super-admin.md) | Réinitialisation manuelle du mot de passe super-admin (contournement SQL) | Accepté (mesure ponctuelle) |
 | [0020](./0020-ecrans-mobile-complets-pont-wave.md) | Écrans mobile complets pour tous les rôles + pont de paiement Wave | Accepté |
+| [0021](./0021-paiements-paydunya-ipn-flag-base.md) | Paiements unifiés sur PayDunya (IPN, référence métier, flag en base) | Accepté |
 
 ## Créer un nouvel ADR
 

@@ -10,6 +10,8 @@ type CheckoutResult = {
   launchUrl: string;
 };
 
+export { getAppBaseUrl } from "@/lib/urls";
+
 // Lien marchand Wave statique du club (Saffle FF Académie CI), utilisé en
 // solution transitoire tant que WAVE_API_KEY (clé Business, sessions
 // dynamiques avec redirection automatique) n'est pas configurée. Ce lien
@@ -58,14 +60,4 @@ export async function createWaveCheckout(
     sessionId: data.id,
     launchUrl: data.wave_launch_url,
   };
-}
-
-export function getAppBaseUrl() {
-  if (process.env.NEXT_PUBLIC_APP_URL) {
-    return process.env.NEXT_PUBLIC_APP_URL;
-  }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
-  }
-  return "http://localhost:3000";
 }

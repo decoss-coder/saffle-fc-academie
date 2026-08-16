@@ -54,9 +54,11 @@ export default function PrivacyPolicyPage() {
             Données parents/tuteurs : nom, téléphone, lien avec le(s) joueur(s) suivi(s).
           </li>
           <li>
-            Données de paiement : montants dus, historique des paiements de cotisations, statut
-            des transactions Wave (nous ne stockons jamais vos identifiants ou informations
-            bancaires Wave — les paiements sont traités directement par Wave).
+            Données de paiement : montants dus, historique des paiements de
+            cotisations, statut des transactions PayDunya (et Wave en secours).
+            Nous ne stockons jamais vos identifiants mobile money ni vos
+            informations bancaires — les paiements sont traités par le
+            prestataire.
           </li>
           <li>
             Données d&apos;usage : notifications reçues, réponses aux convocations, connexions à
@@ -87,9 +89,12 @@ export default function PrivacyPolicyPage() {
 
       <Section title="5. Paiements">
         <p>
-          Les paiements de cotisations sont traités via Wave. Nous transmettons uniquement le
-          montant à payer et une référence de paiement ; Wave gère la transaction elle-même. Nous
-          ne recevons jamais vos identifiants Wave ni vos données bancaires.
+          Les paiements de cotisations en ligne sont traités via PayDunya
+          (Orange Money, MTN, Moov, Wave CI, Djamo). Wave direct peut servir de
+          secours. Nous transmettons uniquement le montant à payer et une
+          référence de paiement ; le prestataire gère la transaction. Nous ne
+          recevons jamais vos identifiants mobile money ni vos données
+          bancaires.
         </p>
       </Section>
 
@@ -114,9 +119,11 @@ export default function PrivacyPolicyPage() {
         </h2>
         <div className="mt-2 space-y-3 text-sm leading-6 text-[#3f4b43]">
           <p>
-            Pour demander la suppression de votre compte {CLUB.name} (site web ou application
-            mobile) et des données associées, ou la suppression d&apos;une partie de vos données
-            sans supprimer votre compte, contactez l&apos;administration du club :
+            Vous pouvez supprimer votre compte vous-même depuis l&apos;application
+            mobile (Profil → Supprimer mon compte) ou depuis le site web
+            (Mon compte → Supprimer mon compte). Vous pouvez aussi demander la
+            suppression d&apos;une partie de vos données sans supprimer votre
+            compte en contactant l&apos;administration du club :
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>

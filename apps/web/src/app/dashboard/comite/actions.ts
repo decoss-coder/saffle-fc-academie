@@ -8,6 +8,11 @@ import { createWaveCheckout, getAppBaseUrl } from "@/lib/wave/client";
 import { MIN_PAYMENT_FCFA } from "@/lib/payments/constants";
 import { COMMITTEE_ROLES } from "@/lib/budget/constants";
 import { notifyUser } from "@/lib/notifications/actions";
+import { initiateCommitteePaydunyaCheckout } from "@/lib/paydunya/initiate";
+import {
+  getPaydunyaEnabled,
+  getWaveDirectEnabled,
+} from "@/lib/settings/app-settings";
 
 export type ComiteFormState = { error?: string; success?: string };
 
@@ -260,6 +265,10 @@ export async function initiateCommitteeWavePayment(formData: FormData) {
   const returnPath =
     text(formData.get("return_path")) || "/dashboard/comite/mes-cotisations";
 
+  if (!(await getWaveDirectEnabled())) {
+    redirect(`${returnPath}?error=wave_disabled`);
+  }
+
   if (!dueId || amount < MIN_PAYMENT_FCFA) {
     redirect(`${returnPath}?error=invalid_amount`);
   }
@@ -289,6 +298,56 @@ export async function initiateCommitteeWavePayment(formData: FormData) {
   if (error) redirect(`${returnPath}?error=payment`);
   revalidateComite();
   redirect(checkout.launchUrl);
+}
+
+export async function initiateCommitteePaydunyaPayment(formData: FormData) {
+  await requireCommitteeMember();
+  const supabase = await createClient();
+
+  const dueId = text(formData.get("due_id"));
+  const amount = num(formData.get("amount"));
+  const returnPath =
+    text(formData.get("return_path")) || "/dashboard/comite/mes-cotisations";
+
+  if (!(await getPaydunyaEnabled())) {
+    redirect(`${returnPath}?error=paydunya_disabled`);
+  }
+
+  if (!dueId || amount < MIN_PAYMENT_FCFA) {
+    redirect(`${returnPath}?error=invalid_amount`);
+  }
+
+  const { data: due } = await supabase
+    .from("committee_dues")
+    .select("id, label, amount_due, amount_paid")
+    .eq("id", dueId)
+    .maybeSingle();
+
+  const remaining = due
+    ? Number(due.amount_due) - Number(due.amount_paid)
+    : 0;
+
+  if (!due || amount > remaining) {
+    redirect(`${returnPath}?error=invalid_due`);
+  }
+
+  const result = await initiateCommitteePaydunyaCheckout({
+    supabase,
+    dueId,
+    amount,
+    dueLabel: due.label ?? "Cotisation comité",
+    returnPath,
+  });
+
+  if (!result.ok) {
+    if (result.error === "paydunya_unknown") {
+      redirect(`${returnPath}?error=paydunya_pending`);
+    }
+    redirect(`${returnPath}?error=paydunya`);
+  }
+
+  revalidateComite();
+  redirect(result.checkoutUrl);
 }
 
 export async function cancelCommitteePayment(

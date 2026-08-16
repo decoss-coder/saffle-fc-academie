@@ -68,9 +68,9 @@ export function buildStaffAlerts(
       id: "wave-pending",
       priority: "critical",
       variant: "bad",
-      title: `${counts.pendingWavePayments} paiement(s) Wave à valider`,
+      title: `${counts.pendingWavePayments} paiement(s) en ligne à valider`,
       detail: "Contrôle trésorerie requis",
-      href: "/dashboard/paiements?tab=suivi",
+      href: "/dashboard/paiements?tab=wave",
       module: "Paiements",
       count: counts.pendingWavePayments,
     });

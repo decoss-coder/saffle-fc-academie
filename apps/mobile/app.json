@@ -13,11 +13,15 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ci.saffle.academie"
+      "bundleIdentifier": "ci.saffle.academie",
+      "buildNumber": "4",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "ci.saffle.academie",
-      "versionCode": 7,
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#f5f7f2",
         "foregroundImage": "./assets/android-icon-foreground.png",

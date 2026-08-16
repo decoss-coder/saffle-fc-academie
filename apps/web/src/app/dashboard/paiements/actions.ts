@@ -9,6 +9,8 @@ import { createWaveCheckout, getAppBaseUrl } from "@/lib/wave/client";
 import { MIN_PAYMENT_FCFA } from "@/lib/payments/constants";
 import { PLAYER_GROUPS, playersInTeam } from "@/lib/players/constants";
 import { notifyPlayerStakeholders, notifyUser } from "@/lib/notifications/actions";
+import { initiatePlayerPaydunyaCheckout } from "@/lib/paydunya/initiate";
+import { getPaydunyaEnabled, getWaveDirectEnabled } from "@/lib/settings/app-settings";
 
 export type PaymentFormState = { error?: string; success?: string };
 
@@ -234,6 +236,10 @@ export async function initiateWavePayment(formData: FormData) {
   const returnPath =
     String(formData.get("return_path") ?? "") || "/dashboard/parent/paiements";
 
+  if (!(await getWaveDirectEnabled())) {
+    redirect(`${returnPath}?error=wave_disabled`);
+  }
+
   if (!dueId || amount < MIN_PAYMENT_FCFA) {
     redirect(`${returnPath}?error=invalid_amount`);
   }
@@ -276,6 +282,51 @@ export async function initiateWavePayment(formData: FormData) {
 
   revalidatePaymentPaths(due.player_id);
   redirect(checkout.launchUrl);
+}
+
+export async function initiatePaydunyaPayment(formData: FormData) {
+  await requireUser();
+  const supabase = await createClient();
+  const dueId = String(formData.get("due_id") ?? "");
+  const amount = Number(formData.get("amount") ?? 0);
+  const returnPath =
+    String(formData.get("return_path") ?? "") || "/dashboard/parent/paiements";
+
+  if (!(await getPaydunyaEnabled())) {
+    redirect(`${returnPath}?error=paydunya_disabled`);
+  }
+
+  if (!dueId || amount < MIN_PAYMENT_FCFA) {
+    redirect(`${returnPath}?error=invalid_amount`);
+  }
+
+  const { data: due } = await supabase
+    .from("player_dues")
+    .select("id, player_id, remaining_amount, label")
+    .eq("id", dueId)
+    .maybeSingle();
+
+  if (!due || amount > Number(due.remaining_amount)) {
+    redirect(`${returnPath}?error=invalid_due`);
+  }
+
+  const result = await initiatePlayerPaydunyaCheckout({
+    supabase,
+    dueId,
+    amount,
+    dueLabel: due.label ?? "Cotisation",
+    returnPath,
+  });
+
+  if (!result.ok) {
+    if (result.error === "paydunya_unknown") {
+      redirect(`${returnPath}?error=paydunya_pending`);
+    }
+    redirect(`${returnPath}?error=paydunya`);
+  }
+
+  revalidatePaymentPaths(due.player_id);
+  redirect(result.checkoutUrl);
 }
 
 export async function confirmPayment(formData: FormData) {
@@ -420,6 +471,48 @@ export async function initiateStaffWavePayment(formData: FormData) {
   if (error) redirect("/dashboard/paiements?error=payment");
   revalidatePaymentPaths(due.player_id);
   redirect(checkout.launchUrl);
+}
+
+export async function initiateStaffPaydunyaPayment(formData: FormData) {
+  await requireFinanceManager();
+
+  const supabase = await createClient();
+  const dueId = String(formData.get("due_id") ?? "");
+  const amount = Number(formData.get("amount") ?? 0);
+  const playerId = String(formData.get("player_id") ?? "");
+  const returnPath = `/dashboard/joueurs/${playerId}/cotisations`;
+
+  if (!(await getPaydunyaEnabled())) {
+    redirect(`${returnPath}?error=paydunya_disabled`);
+  }
+
+  const { data: due } = await supabase
+    .from("player_dues")
+    .select("id, remaining_amount, player_id, label")
+    .eq("id", dueId)
+    .maybeSingle();
+
+  if (!due || amount < MIN_PAYMENT_FCFA || amount > Number(due.remaining_amount)) {
+    redirect(`${returnPath}?error=invalid`);
+  }
+
+  const result = await initiatePlayerPaydunyaCheckout({
+    supabase,
+    dueId,
+    amount,
+    dueLabel: due.label ?? "Cotisation",
+    returnPath: "/dashboard/paiements",
+  });
+
+  if (!result.ok) {
+    if (result.error === "paydunya_unknown") {
+      redirect(`/dashboard/paiements?error=paydunya_pending`);
+    }
+    redirect(`/dashboard/paiements?error=paydunya`);
+  }
+
+  revalidatePaymentPaths(due.player_id);
+  redirect(result.checkoutUrl);
 }
 
 export async function notifyPaymentConfirmedToPlayer(
