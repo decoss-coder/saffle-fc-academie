@@ -65,3 +65,11 @@ Scan anti-secrets     : npm run ci:scan-secrets
 **Lancer `npm run ci:scan-secrets` avant tout commit** touchant à la configuration, aux variables d'environnement ou à un service tiers. Il analyse les fichiers suivis par git et échoue si une clé, un jeton ou une URL de base de données a une valeur réelle plutôt qu'un placeholder.
 
 Le dépôt n'a pas encore d'intégration continue : cette vérification est manuelle. Adapté de `~/Desktop/TECFEE PRO/tecfee-coach`, qui dispose de six garde-fous du même type — c'est la référence à consulter pour outiller ce projet.
+
+## Une page, un objectif
+
+Une fonctionnalité utilisateur se découpe en **écrans ou étapes séquentielles**, pas en une page-fourre-tout d'accordéons (`<details>`, collapse, onglets empilés).
+
+- **Un écran = un objectif** (un verbe, un résultat). Si la phrase contient « et aussi », c'est une autre étape.
+- **L'accordéon n'est pas un parcours.** Il ne sert que pour un détail secondaire optionnel.
+- Hors pages : barre de progression, « Étape 2/4 », bouton Continuer.
