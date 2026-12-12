@@ -54,6 +54,8 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
       label: "Notifications",
       group: "Pilotage",
     },
+    { href: "/dashboard/annonces", label: "Annonces", group: "Pilotage" },
+    { href: "/dashboard/messages", label: "Messages", group: "Pilotage" },
   ];
 
   if (showFamilyNav) {
@@ -69,6 +71,9 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
         label: "Paiements",
         group: "Parent",
       },
+      { href: "/dashboard/parent/resultats", label: "Résultats", group: "Parent" },
+      { href: "/dashboard/parent/echeancier", label: "Échéancier", group: "Parent" },
+      { href: "/dashboard/parent/consentements", label: "Autorisations", group: "Parent" },
       { href: "/dashboard/mes-documents", label: "Documents", group: "Parent" },
     );
   } else if (canUploadDocuments(userRole)) {
@@ -80,11 +85,11 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
   }
 
   if (isPlayerAccountRole(userRole)) {
-    items.push({
-      href: "/dashboard/player/paiements",
-      label: "Mes paiements",
-      group: "Parent",
-    });
+    items.push(
+      { href: "/dashboard/player/planning", label: "Mon planning", group: "Parent" },
+      { href: "/dashboard/player/statistiques", label: "Mes statistiques", group: "Parent" },
+      { href: "/dashboard/player/paiements", label: "Mes paiements", group: "Parent" },
+    );
   }
 
   if (canViewClubOperations(userRole)) {
@@ -104,11 +109,11 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
   }
 
   if (canViewClubOperations(userRole) || canManageClub(userRole)) {
-    items.push({
-      href: "/dashboard/club",
-      label: "Vie du club",
-      group: "Club",
-    });
+    items.push(
+      { href: "/dashboard/club", label: "Vie du club", group: "Club" },
+      { href: "/dashboard/club/ressources", label: "Réservations", group: "Club" },
+      { href: "/dashboard/club/classement", label: "Buteurs et passeurs", group: "Club" },
+    );
   }
 
   if (canViewFinance(userRole)) {
@@ -117,6 +122,10 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
       label: "Paiements",
       group: "Finance",
     });
+  }
+
+  if (canViewFinance(userRole)) {
+    items.push({ href: "/dashboard/paiements/impayes", label: "Impayés", group: "Finance" });
   }
 
   if (canViewSalaries(userRole)) {
@@ -144,11 +153,13 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
   }
 
   if (canViewFinance(userRole)) {
-    items.push({
-      href: "/dashboard/comite",
-      label: "Comité directeur",
-      group: "Administration",
-    });
+    items.push(
+      { href: "/dashboard/comite", label: "Comité directeur", group: "Administration" },
+      { href: "/dashboard/comite/synthese", label: "Synthèse du club", group: "Administration" },
+      { href: "/dashboard/comite/rapport", label: "Rapport mensuel", group: "Administration" },
+      { href: "/dashboard/comite/pv", label: "Procès-verbaux", group: "Administration" },
+      { href: "/dashboard/comite/projets", label: "Projets", group: "Administration" },
+    );
   }
 
   if (canManagePhones(userRole) || isCommitteeRole(userRole)) {
@@ -157,6 +168,18 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
       label: "Agents",
       group: "Administration",
     });
+  }
+
+  if (canManagePhones(userRole)) {
+    items.push({
+      href: "/dashboard/admin/equipes",
+      label: "Équipes des coachs",
+      group: "Administration",
+    });
+    items.push(
+      { href: "/dashboard/admin/saisons", label: "Saisons", group: "Administration" },
+      { href: "/dashboard/admin/journal", label: "Journal d'activité", group: "Administration" },
+    );
   }
 
   return items;

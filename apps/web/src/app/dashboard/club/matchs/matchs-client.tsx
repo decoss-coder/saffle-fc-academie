@@ -62,7 +62,7 @@ export function MatchList({
     <div className="space-y-2">
       {matches.map((m) => (
         <article key={m.id} className="rounded-xl border border-green-200 bg-white p-4 text-sm">
-          <p className="font-medium text-green-900">{m.title} · {m.team}</p>
+          <p className="font-medium text-green-900">{m.title} · {m.team} · <a href={`/dashboard/club/matchs/${m.id}`} className="text-xs underline">Feuille de match</a></p>
           <p className="text-green-700">
             {m.opponent ?? "—"} · {new Intl.DateTimeFormat("fr-CI").format(new Date(m.match_date))}
             {m.is_victory ? ` · Prime ${formatFcfa(Number(m.bonus_amount))}/joueur` : " · Défaite/nul"}

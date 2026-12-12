@@ -50,3 +50,6 @@ ios/
 
 # Archives
 *.zip
+
+# Liens de développement du worktree
+/node_modules

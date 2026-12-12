@@ -118,19 +118,13 @@ export async function updateConvocationAttendance(
     .from("convocation_entries")
     .select(
       `
-      id, response, performance_level, player_id,
+      id, response, attendance_status, performance_level, player_id,
       players ( first_name, last_name )
     `,
     )
     .eq("convocation_id", convocationId);
 
-  const allowed = new Set([
-    "pending",
-    "confirmed",
-    "declined",
-    "late",
-    "absent",
-  ]);
+  const allowed = new Set(["pending", "present", "absent", "late", "excused"]);
   const allowedPerformance = new Set([
     "excellent",
     "satisfactory",
@@ -161,10 +155,10 @@ export async function updateConvocationAttendance(
     const { error } = await supabase
       .from("convocation_entries")
       .update({
-        response,
+        attendance_status: response === "pending" ? null : response,
+        attendance_recorded_by: user.id,
+        attendance_recorded_at: new Date().toISOString(),
         performance_level: performance,
-        responded_at: new Date().toISOString(),
-        responded_by: user.id,
       })
       .eq("id", entry.id);
 
@@ -174,7 +168,7 @@ export async function updateConvocationAttendance(
 
     const presencesLink = `/dashboard/joueurs/${entry.player_id}/presences`;
 
-    if (response === "absent" && entry.response !== "absent") {
+    if (response === "absent" && entry.attendance_status !== "absent") {
       await notifyPlayerStakeholders({
         playerId: entry.player_id,
         type: "absence",
@@ -186,7 +180,7 @@ export async function updateConvocationAttendance(
       await checkAbsenceThreshold(entry.player_id, playerName);
     }
 
-    if (response === "late" && entry.response !== "late") {
+    if (response === "late" && entry.attendance_status !== "late") {
       await notifyPlayerStakeholders({
         playerId: entry.player_id,
         type: "late",
