@@ -48,6 +48,9 @@ export function buildNavItems(userRole: string, showFamilyNav: boolean): NavItem
       { href: "/(app)/parents", label: "Parents", group: "Club" },
       { href: "/(app)/documents", label: "Documents", group: "Club" },
       { href: "/(app)/convocations", label: "Convocations", group: "Club" },
+      ...(userRole === "coach" || userRole === "admin" || userRole === "president"
+        ? [{ href: "/(app)/pointage", label: "Pointage", group: "Club" }]
+        : []),
     );
   }
 

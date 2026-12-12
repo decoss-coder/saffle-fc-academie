@@ -235,9 +235,9 @@ export async function checkAbsenceThreshold(playerId: string, playerName: string
 
   const { data: entries } = await supabase
     .from("convocation_entries")
-    .select("response, convocations!inner(event_type, event_date)")
+    .select("attendance_status, convocations!inner(event_type, event_date)")
     .eq("player_id", playerId)
-    .in("response", ["absent", "declined"])
+    .eq("attendance_status", "absent")
     .gte("convocations.event_date", since.toISOString());
 
   const count = entries?.length ?? 0;

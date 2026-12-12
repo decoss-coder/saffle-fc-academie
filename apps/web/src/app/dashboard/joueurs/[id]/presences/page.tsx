@@ -12,7 +12,11 @@ import {
   ListCount,
 } from "@/components/data-table";
 import { matriculeClass, navActionClass, rowCompact } from "@/lib/dashboard-ui";
-import { RESPONSE_STATUS_LABELS } from "@/lib/convocations/constants";
+import {
+  ATTENDANCE_STATUS_LABELS,
+  RESPONSE_STATUS_LABELS,
+  attendanceRate,
+} from "@/lib/convocations/constants";
 import { PERFORMANCE_LABELS } from "@/lib/notifications/constants";
 import { unwrapRelation } from "@/lib/supabase/relation";
 
@@ -39,7 +43,7 @@ export default async function JoueurPresencesPage({
     .from("convocation_entries")
     .select(
       `
-      id, response, performance_level, responded_at,
+      id, response, attendance_status, performance_level, responded_at,
       convocations ( title, event_date, event_type, location )
     `,
     )
@@ -93,6 +97,16 @@ export default async function JoueurPresencesPage({
         </div>
       </div>
 
+      <p className="rounded-2xl border border-green-200 bg-white p-4 text-sm text-green-900 shadow-sm">
+        Taux de présence :{" "}
+        <strong>
+          {(() => {
+            const rate = attendanceRate(trainingEntries.map((e) => e.attendance_status));
+            return rate === null ? "pas encore de présence constatée" : `${rate} %`;
+          })()}
+        </strong>
+      </p>
+
       <section className="space-y-3">
         <h2 className="text-lg font-medium text-green-900">
           Historique des entraînements
@@ -114,7 +128,8 @@ export default async function JoueurPresencesPage({
                 <DataTableTh>Date</DataTableTh>
                 <DataTableTh>Séance</DataTableTh>
                 <DataTableTh>Lieu</DataTableTh>
-                <DataTableTh>Présence</DataTableTh>
+                <DataTableTh>Annoncé</DataTableTh>
+                <DataTableTh>Présence constatée</DataTableTh>
                 <DataTableTh>Performance</DataTableTh>
               </tr>
             </DataTableHead>
@@ -139,6 +154,11 @@ export default async function JoueurPresencesPage({
                   </td>
                   <td className={rowCompact}>
                     {RESPONSE_STATUS_LABELS[entry.response] ?? entry.response}
+                  </td>
+                  <td className={rowCompact}>
+                    {entry.attendance_status
+                      ? ATTENDANCE_STATUS_LABELS[entry.attendance_status] ?? entry.attendance_status
+                      : "—"}
                   </td>
                   <td className={rowCompact}>
                     {entry.performance_level

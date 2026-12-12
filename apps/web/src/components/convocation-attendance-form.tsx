@@ -12,6 +12,7 @@ const initialState: ConvocationFormState = {};
 type AttendanceEntry = {
   id: string;
   response: string;
+  attendanceStatus?: string | null;
   performanceLevel?: string | null;
   playerName: string;
 };
@@ -23,10 +24,10 @@ type ConvocationAttendanceFormProps = {
 };
 
 const coachOptions = [
-  { value: "confirmed", label: "Présent" },
+  { value: "present", label: "Présent" },
   { value: "absent", label: "Absent" },
   { value: "late", label: "Retard" },
-  { value: "declined", label: "Décliné" },
+  { value: "excused", label: "Excusé" },
   { value: "pending", label: "Non renseigné" },
 ];
 
@@ -66,7 +67,7 @@ export function ConvocationAttendanceForm({
           >
             <p className="font-medium text-green-900">{entry.playerName}</p>
             <p className="mb-3 text-xs text-green-600">
-              Actuel : {RESPONSE_STATUS_LABELS[entry.response] ?? entry.response}
+              Annoncé par la famille : {RESPONSE_STATUS_LABELS[entry.response] ?? entry.response}
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <div>
@@ -75,7 +76,7 @@ export function ConvocationAttendanceForm({
                 </label>
                 <select
                   name={`response_${entry.id}`}
-                  defaultValue={entry.response}
+                  defaultValue={entry.attendanceStatus ?? "pending"}
                   className="w-full rounded-xl border border-green-200 bg-white px-3 py-2 text-sm text-green-950"
                 >
                   {coachOptions.map((option) => (

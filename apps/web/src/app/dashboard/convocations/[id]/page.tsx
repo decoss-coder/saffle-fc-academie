@@ -37,7 +37,7 @@ export default async function ConvocationDetailPage({
     .from("convocation_entries")
     .select(
       `
-      id, response, performance_level, response_comment, responded_at,
+      id, response, attendance_status, performance_level, response_comment, responded_at,
       players ( first_name, last_name, matricule )
     `,
     )
@@ -53,6 +53,7 @@ export default async function ConvocationDetailPage({
       return {
         id: entry.id,
         response: entry.response,
+        attendanceStatus: entry.attendance_status,
         performanceLevel: entry.performance_level,
         playerName: player
           ? `${player.last_name} ${player.first_name}`

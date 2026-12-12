@@ -33,3 +33,18 @@ export function formatDateTime(iso: string) {
     minute: "2-digit",
   }).format(new Date(iso));
 }
+
+export const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
+  present: "Présent",
+  absent: "Absent",
+  late: "En retard",
+  excused: "Excusé",
+};
+
+/** Taux de présence = (présents + retards) / séances avec présence constatée. */
+export function attendanceRate(statuses: Array<string | null | undefined>) {
+  const recorded = statuses.filter((s): s is string => Boolean(s));
+  if (recorded.length === 0) return null;
+  const attended = recorded.filter((s) => s === "present" || s === "late").length;
+  return Math.round((attended / recorded.length) * 100);
+}
